@@ -61,12 +61,17 @@ from .deploy import (
 )
 from .deploy import (
     DeployArtifact,
+    DeployModelFacts,
+    DeployModelFactsError,
+    DeployModelFactsRequest,
     DeployRenderError,
     DeployRequest,
     DeployTarget,
     DeployTargetInfo,
     DeployTargetsResponse,
     DeployUnsupportedRequest,
+    model_context,
+    resolve_model_facts,
 )
 from .deploy import (
     render_artifact as render_deploy_artifact,
@@ -7094,6 +7099,55 @@ def get_deploy_targets():
     """
     return DeployTargetsResponse(
         targets=[DeployTargetInfo(**target.as_dict()) for target in DEPLOY_TARGETS.values()]
+    )
+
+
+#: A Hugging Face repository id this service may resolve without local paths.
+_MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+@app.post("/deploy/model-facts", response_model=DeployModelFacts)
+def post_deploy_model_facts(req: DeployModelFactsRequest):
+    """Report whether expert-parallel limits apply to a model.
+
+    The deployment renderer already resolves these facts to generate a model
+    server's arguments. This endpoint exposes that same resolution so a client
+    that assembles its own manifest can tell an inapplicable expert field from
+    an unsupported expert layout. It does not size anything and never changes
+    the tensor parallelism a caller deploys.
+
+    A model this service cannot resolve is a 422 with a reason. A caller with a
+    model config supplies it as `model_config_data`; that config is then the
+    authority, not the model id.
+    """
+    if not req.model_config_data and not _MODEL_ID.match(req.model):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"model {req.model!r} is not a Hugging Face repository id; supply "
+                "model_config_data to resolve a different identifier"
+            ),
+        )
+    source = "supplied-config" if req.model_config_data else "resolved"
+    try:
+        with model_context(req.model, req.model_config_data) as model_path:
+            facts = resolve_model_facts(model_path)
+    except DeployModelFactsError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=f"could not establish model applicability for {req.model!r}: {exc}",
+        ) from exc
+    except Exception as exc:
+        logger.exception("deploy model-facts resolution failed for %s", req.model)
+        raise HTTPException(
+            status_code=500,
+            detail=f"the model facts resolver failed for {req.model!r}",
+        ) from exc
+    return DeployModelFacts(
+        model=req.model,
+        is_moe=bool(facts.is_moe),
+        architecture=facts.architecture,
+        source=source,
     )
 
 

@@ -653,6 +653,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeployTargetsResponse'
 
+  /deploy/model-facts:
+    post:
+      operationId: deployModelFacts
+      tags: [deployment]
+      summary: Resolve whether expert-parallel limits apply to a model
+      description: |
+        Answers whether a model has expert layers, using the same normalized
+        model config and MoE check the artifact renderer uses. It never guesses
+        from the model name or from a missing expert count.
+
+        `is_moe: false` means expert tensor/expert parallelism are inapplicable
+        and must not be mapped into a deployment. `is_moe: true` means they
+        apply; whether a particular expert layout is supported remains the
+        caller's mapping decision. The answer does not size anything and does
+        not change tensor parallelism.
+
+        The model id is resolved as a Hugging Face repository id. Supply
+        `model_config_data` to make a checkpoint's `config.json` authoritative
+        for a custom or unresolvable id; `source` then reports
+        `supplied-config`. A model or config whose architecture cannot be
+        established is a 422 naming the reason; it is never reported as dense.
+        Otherwise the SDK's classification is authoritative in both directions,
+        and the endpoint does not reinterpret raw expert counts to overturn it.
+        It makes no completeness claim about metadata the SDK accepts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeployModelFactsRequest'
+      responses:
+        '200':
+          description: The resolved architecture facts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeployModelFacts'
+        '422':
+          description: The model or supplied config could not establish an architecture.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /deploy:
     post:
       operationId: deploy
@@ -2905,6 +2949,46 @@ components:
             order, pinned to the versions above.
 
     # ── Deployment ─────────────────────────────────────────────────────────
+
+    DeployModelFactsRequest:
+      type: object
+      required: [model]
+      properties:
+        model:
+          type: string
+          description: |
+            Hugging Face repository id to resolve, or the id a supplied config
+            describes.
+          example: Qwen/Qwen3-32B
+        model_config_data:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: |
+            The checkpoint's `config.json`. When supplied it is the authority
+            for the facts, so a custom or unresolvable model id still answers.
+
+    DeployModelFacts:
+      type: object
+      required: [model, is_moe, architecture, source]
+      properties:
+        model:
+          type: string
+          description: The model id the caller asked about.
+        is_moe:
+          type: boolean
+          description: |
+            True when the model has expert layers, so expert tensor/expert
+            parallelism apply. False means those limits are inapplicable and
+            must not be mapped. Resolved from model config, never a name rule.
+        architecture:
+          type: string
+          description: Architecture the resolved config states.
+          example: Qwen3ForCausalLM
+        source:
+          type: string
+          enum: [resolved, supplied-config]
+          description: Whether the config came from a service lookup or the caller.
 
     DeployRequest:
       type: object

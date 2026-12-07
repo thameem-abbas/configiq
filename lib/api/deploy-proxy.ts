@@ -14,6 +14,7 @@ import { recordErrorCode } from '@/lib/otel-metrics'
 
 const DEPLOY_ROUTE = '/api/deploy'
 const TARGETS_ROUTE = '/api/deploy/targets'
+const MODEL_FACTS_ROUTE = '/api/deploy/model-facts'
 
 function notConfigured(route: string): NextResponse {
   recordErrorCode(route, 'AISIM_NOT_CONFIGURED', 503)
@@ -84,6 +85,59 @@ export async function handleDeployTargets(req: NextRequest): Promise<NextRespons
       return unavailable(TARGETS_ROUTE, 504)
     }
     return unavailable(TARGETS_ROUTE, 502)
+  }
+}
+
+/** POST /api/deploy/model-facts -> AISimulators POST /deploy/model-facts. */
+export async function handleDeployModelFacts(req: NextRequest): Promise<NextResponse> {
+  const baseUrl = process.env.AISIMULATORS_GATEWAY_URL
+  if (!baseUrl) return notConfigured(MODEL_FACTS_ROUTE)
+
+  let body: unknown
+  try {
+    body = await req.json()
+  } catch {
+    recordErrorCode(MODEL_FACTS_ROUTE, 'INVALID_REQUEST', 400)
+    return NextResponse.json(
+      { status: 'failed', error: { code: 'INVALID_REQUEST', message: 'Invalid JSON body' } },
+      { status: 400 },
+    )
+  }
+
+  try {
+    const res = await fetch(`${baseUrl}/deploy/model-facts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(gatewayTimeoutSeconds() * 1000)]),
+    })
+    if (res.status === 404) {
+      // A deployment that predates this endpoint must say so; a bare 404 would
+      // look like a missing model and invite a guess about the architecture.
+      recordErrorCode(MODEL_FACTS_ROUTE, 'AISIM_MODEL_FACTS_UNAVAILABLE', 503)
+      return NextResponse.json({
+        status: 'failed',
+        error: {
+          code: 'AISIM_MODEL_FACTS_UNAVAILABLE',
+          message: 'The deployment service does not provide model applicability facts. '
+            + 'Update it to a release that includes POST /deploy/model-facts.',
+        },
+      }, { status: 503 })
+    }
+    if (!res.ok) {
+      const { status, payload } = await upstreamFailure(res, MODEL_FACTS_ROUTE)
+      return NextResponse.json(payload ?? { detail: 'The model architecture facts could not be read.' }, { status })
+    }
+    return NextResponse.json(await res.json(), {
+      status: 200,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  } catch (err: unknown) {
+    if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      if (req.signal.aborted) throw err
+      return unavailable(MODEL_FACTS_ROUTE, 504)
+    }
+    return unavailable(MODEL_FACTS_ROUTE, 502)
   }
 }
 

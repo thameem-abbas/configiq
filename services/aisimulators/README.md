@@ -23,6 +23,7 @@ the `aisimulate` and `aisimulate_core` APIs used by this service.
 | GET | `/networks` | Network fabrics (per `simulator`; empty when it models none) |
 | GET | `/simulators` | Simulator identity, label, description, version, and revision |
 | GET | `/deploy/targets` | Deployment targets, their pins, and whether this deployment can render them |
+| POST | `/deploy/model-facts` | Whether expert-parallel limits apply to a model, resolved from its config |
 | POST | `/deploy` | Deployable artifact rendered from an evaluated `engine` section |
 
 `/recommend`, `/predict`, and `/estimate` accept an `include` query parameter for
@@ -286,6 +287,52 @@ configuration, not a starting point for a new one.
 so a client with no saved choice does not have to infer one from catalog order.
 A default the deployment marks unavailable is not usable, and a client falls
 back to the first available target.
+
+### Model architecture facts (`/deploy/model-facts`)
+
+`POST /deploy/model-facts` answers whether expert-parallel limits apply to a
+model. It resolves the same normalized model config and MoE check the artifact
+renderer uses, so a client that assembles its own manifest does not need a
+second classifier or a model-name rule:
+
+```json
+{"model": "Qwen/Qwen3-32B"}
+```
+
+```json
+{
+  "model": "Qwen/Qwen3-32B",
+  "is_moe": false,
+  "architecture": "Qwen3ForCausalLM",
+  "source": "resolved"
+}
+```
+
+`is_moe: false` means the model has no expert layers, so expert tensor/expert
+parallelism values do not apply and must not be mapped. `is_moe: true` means
+they do apply; whether a particular expert layout is deployable remains the
+client's mapping decision. The answer never changes tensor parallelism and is
+not a sizing result.
+
+The model id is resolved as a Hugging Face repository id. A caller that already
+has the checkpoint's `config.json` supplies it as `model_config_data`; that
+config is then the authority and `source` is `supplied-config`. This is the same
+config the prediction and `POST /deploy` accept, so an unresolvable or custom
+model id can still be classified from authoritative metadata.
+
+A model this deployment cannot resolve, or a config that states no architecture,
+is a 422 naming the reason. It is never reported as dense. A deployment that
+predates this endpoint answers 404; clients must report that capability gap
+rather than infer an architecture.
+
+The SDK's `check_is_moe` verdict is authoritative. This endpoint reports the
+same answer the renderer and scheduler use; it does not reinterpret
+`num_experts`, `topk`, or a hybrid layer pattern to overturn a successful dense
+answer. Only a resolution or classification error the SDK raises, an
+unsupported architecture, or a config with no architecture is a 422. Families
+whose parser defaults absent expert metadata to zero therefore report the SDK's
+dense verdict, and this endpoint makes no general claim that such a config is a
+complete dense checkpoint.
 
 An llm-d bundle is self-contained: it carries the subtrees of llm-d v1.0.0
 (`378b42d18dabe0b9c4ced4e6f3670d93b52db08e`) that the overlay references,

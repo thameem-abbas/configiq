@@ -17,6 +17,7 @@ import io
 import json
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, ClassVar
 
 import pytest
@@ -744,6 +745,277 @@ class TestLlmdArtifact:
         }
 
         assert required == {"inferencepools.inference.networking.k8s.io"}
+
+
+class TestModelFacts:
+    def test_a_dense_model_is_resolved_by_the_renderer_machinery(self, monkeypatch):
+        paths: list[str] = []
+
+        def fake_resolve(path: str) -> SimpleNamespace:
+            paths.append(path)
+            return SimpleNamespace(is_moe=False, architecture="Qwen3ForCausalLM")
+
+        monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
+
+        response = client.post("/deploy/model-facts", json={"model": "Qwen/Qwen3-32B"})
+
+        assert response.status_code == 200, response.text
+        assert response.json() == {
+            "model": "Qwen/Qwen3-32B",
+            "is_moe": False,
+            "architecture": "Qwen3ForCausalLM",
+            "source": "resolved",
+        }
+        assert paths == ["Qwen/Qwen3-32B"]
+
+    def test_a_moe_model_reports_true_without_changing_its_tensor_width(self, monkeypatch):
+        monkeypatch.setattr(
+            app_module,
+            "resolve_model_facts",
+            lambda path: SimpleNamespace(is_moe=True, architecture="Qwen3MoeForCausalLM"),
+        )
+
+        response = client.post("/deploy/model-facts", json={"model": "Qwen/Qwen3-235B-A22B"})
+
+        assert response.status_code == 200, response.text
+        assert response.json()["is_moe"] is True
+        assert response.json()["architecture"] == "Qwen3MoeForCausalLM"
+        assert "tensor_parallel_size" not in response.json()
+
+    def test_the_upstream_resolver_classifies_a_supplied_dense_config(self):
+        # No mock: this is the same resolution the renderer uses, fed a
+        # checkpoint's config. Qwen3-32B is dense despite carrying no
+        # num_experts value.
+        config = {
+            "architectures": ["Qwen3ForCausalLM"],
+            "model_type": "qwen3",
+            "hidden_size": 5120,
+            "num_hidden_layers": 64,
+            "num_attention_heads": 40,
+            "num_key_value_heads": 8,
+            "intermediate_size": 25600,
+            "vocab_size": 151936,
+            "max_position_embeddings": 40960,
+        }
+
+        response = client.post(
+            "/deploy/model-facts",
+            json={"model": "Qwen/Qwen3-32B", "model_config_data": config},
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json() == {
+            "model": "Qwen/Qwen3-32B",
+            "is_moe": False,
+            "architecture": "Qwen3ForCausalLM",
+            "source": "supplied-config",
+        }
+
+    def test_the_sdk_verdict_is_authoritative_for_extra_config_keys(self):
+        # The classifier keys the model family, not the presence of an expert
+        # count. When it says dense, this endpoint reports dense rather than
+        # second-guessing the fields it did not consult.
+        config = {
+            "architectures": ["Qwen3ForCausalLM"],
+            "model_type": "qwen3",
+            "hidden_size": 4096,
+            "num_hidden_layers": 4,
+            "num_attention_heads": 32,
+            "num_key_value_heads": 8,
+            "intermediate_size": 12288,
+            "num_experts": 128,
+            "num_experts_per_tok": 8,
+            "vocab_size": 151936,
+            "max_position_embeddings": 40960,
+        }
+
+        response = client.post(
+            "/deploy/model-facts",
+            json={"model": "example/extra-expert-keys", "model_config_data": config},
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json()["is_moe"] is False
+
+    def test_the_upstream_resolver_classifies_a_supplied_moe_config(self):
+        config = {
+            "architectures": ["Qwen3MoeForCausalLM"],
+            "model_type": "qwen3_moe",
+            "hidden_size": 4096,
+            "num_hidden_layers": 60,
+            "num_attention_heads": 32,
+            "num_key_value_heads": 4,
+            "intermediate_size": 12288,
+            "moe_intermediate_size": 1536,
+            "num_experts": 128,
+            "num_experts_per_tok": 8,
+            "vocab_size": 151936,
+            "max_position_embeddings": 40960,
+        }
+
+        response = client.post(
+            "/deploy/model-facts",
+            json={"model": "Qwen/Qwen3-235B-A22B", "model_config_data": config},
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json()["is_moe"] is True
+        assert response.json()["architecture"] == "Qwen3MoeForCausalLM"
+
+    def test_the_upstream_resolver_refuses_an_unknown_architecture(self):
+        # No mock: the real parser must reject the architecture before any
+        # dense classification can be inferred.
+        response = client.post(
+            "/deploy/model-facts",
+            json={
+                "model": "example/unknown-architecture",
+                "model_config_data": {"architectures": ["SomeUnknownForCausalLM"]},
+            },
+        )
+
+        assert response.status_code == 422, response.text
+        assert "not supported" in response.json()["detail"]
+
+    def test_the_upstream_resolver_refuses_a_config_without_architectures(self):
+        response = client.post(
+            "/deploy/model-facts",
+            json={
+                "model": "example/no-architecture",
+                "model_config_data": {"hidden_size": 4096},
+            },
+        )
+
+        assert response.status_code == 422, response.text
+        assert "architectures" in response.json()["detail"]
+
+    def test_an_incomplete_moe_config_reports_the_sdk_verdict(self):
+        # The Qwen3.5 parser defaults num_experts/topk to zero when they are
+        # absent. This endpoint does not reinterpret that default: it reports
+        # the SDK's dense verdict, the same one the renderer and scheduler use.
+        config = {
+            "architectures": ["Qwen3_5MoeForCausalLM"],
+            "model_type": "qwen3_5_moe",
+            "hidden_size": 4096,
+            "intermediate_size": 11008,
+            "moe_intermediate_size": 1024,
+            "num_hidden_layers": 2,
+            "layer_types": ["linear_attention", "full_attention"],
+            "num_attention_heads": 32,
+            "num_key_value_heads": 8,
+            "vocab_size": 151936,
+            "max_position_embeddings": 32768,
+            "linear_num_key_heads": 16,
+            "linear_key_head_dim": 128,
+            "linear_num_value_heads": 32,
+            "linear_value_head_dim": 128,
+            "linear_conv_kernel_dim": 4,
+        }
+
+        response = client.post(
+            "/deploy/model-facts",
+            json={"model": "Qwen/Qwen3.5-MoE", "model_config_data": config},
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json()["is_moe"] is False
+        assert response.json()["architecture"] == "Qwen3_5MoeForCausalLM"
+
+    def test_the_dense_qwen35_config_reports_dense(self):
+        # Qwen35Config documents zero expert fields as the dense default. The
+        # classifier is the authority for that family too.
+        config = {
+            "architectures": ["Qwen3_5ForConditionalGeneration"],
+            "model_type": "qwen3_5",
+            "hidden_size": 4096,
+            "intermediate_size": 11008,
+            "num_hidden_layers": 2,
+            "layer_types": ["linear_attention", "full_attention"],
+            "num_attention_heads": 32,
+            "num_key_value_heads": 8,
+            "vocab_size": 151936,
+            "max_position_embeddings": 32768,
+            "linear_num_key_heads": 16,
+            "linear_key_head_dim": 128,
+            "linear_num_value_heads": 32,
+            "linear_value_head_dim": 128,
+            "linear_conv_kernel_dim": 4,
+        }
+
+        response = client.post(
+            "/deploy/model-facts",
+            json={"model": "Qwen/Qwen3.5-27B", "model_config_data": config},
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json()["is_moe"] is False
+        assert response.json()["architecture"] == "Qwen3_5ForConditionalGeneration"
+
+    def test_a_supplied_config_is_the_authority_and_its_source_is_reported(self, monkeypatch):
+        seen: dict[str, Any] = {}
+        supplied = {
+            "architectures": ["Qwen3ForCausalLM"],
+            "model_type": "qwen3",
+            "hidden_size": 5120,
+        }
+
+        def fake_resolve(path: str) -> SimpleNamespace:
+            seen["path"] = path
+            seen["config"] = json.loads((Path(path) / "config.json").read_text())
+            return SimpleNamespace(is_moe=False, architecture="Qwen3ForCausalLM")
+
+        monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
+
+        response = client.post(
+            "/deploy/model-facts",
+            json={"model": "configiq/custom-model", "model_config_data": supplied},
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json()["source"] == "supplied-config"
+        assert seen["config"] == supplied
+        assert Path(seen["path"]).name.startswith("configiq-deploy-model-")
+
+    def test_an_unresolvable_model_is_refused_with_the_reason(self, monkeypatch):
+        def fake_resolve(_: str) -> SimpleNamespace:
+            raise render_module.DeployModelFactsError("config.json could not be downloaded")
+
+        monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
+
+        response = client.post("/deploy/model-facts", json={"model": "Unknown/Model"})
+
+        assert response.status_code == 422
+        detail = response.json()["detail"]
+        assert "could not establish model applicability" in detail
+        assert "config.json could not be downloaded" in detail
+
+    def test_a_missing_architecture_is_not_treated_as_dense(self, monkeypatch):
+        def fake_resolve(_: str) -> SimpleNamespace:
+            raise render_module.DeployModelFactsError(
+                "the resolved model config states no architecture"
+            )
+
+        monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
+
+        response = client.post("/deploy/model-facts", json={"model": "Unknown/Model"})
+
+        assert response.status_code == 422
+        assert "states no architecture" in response.json()["detail"]
+
+    def test_a_non_hugging_face_id_without_config_is_refused_before_lookup(self, monkeypatch):
+        called = False
+
+        def fake_resolve(_: str) -> SimpleNamespace:
+            nonlocal called
+            called = True
+            return SimpleNamespace(is_moe=False, architecture="Qwen3ForCausalLM")
+
+        monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
+
+        response = client.post("/deploy/model-facts", json={"model": "../etc/passwd"})
+
+        assert response.status_code == 422
+        assert "Hugging Face repository id" in response.json()["detail"]
+        assert called is False
 
 
 class TestSuppliedModelConfig:

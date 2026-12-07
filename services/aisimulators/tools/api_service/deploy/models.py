@@ -75,6 +75,44 @@ class DeployRequest(BaseModel):
     )
 
 
+class DeployModelFactsRequest(BaseModel):
+    """Resolve the architecture facts a deployment applies to a model.
+
+    The answer says whether expert-parallel limits apply to this model. It is
+    not a sizing input: the caller still deploys the engine section it
+    evaluated, with the same tensor parallelism.
+    """
+
+    model: str = Field(
+        min_length=1,
+        description="Hugging Face repository id to resolve, or the id a supplied config describes.",
+    )
+    model_config_data: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "The model's config.json. When supplied it is the authoritative "
+            "source for the facts, so an unresolvable model id still answers."
+        ),
+    )
+
+
+class DeployModelFacts(BaseModel):
+    """The architecture facts the deployment renderer resolved for one model."""
+
+    model: str
+    is_moe: bool = Field(
+        description=(
+            "True when expert layers exist, so expert tensor/expert parallelism "
+            "apply. False means those limits are inapplicable and must not be "
+            "mapped. This is resolved from model config, never a model-name guess."
+        )
+    )
+    architecture: str
+    source: Literal["resolved", "supplied-config"] = Field(
+        description="Where the config came from: a service lookup or the caller's config."
+    )
+
+
 class DeployTargetInfo(BaseModel):
     """One entry in the target catalog."""
 

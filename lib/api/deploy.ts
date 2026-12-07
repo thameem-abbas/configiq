@@ -95,6 +95,32 @@ export interface DeployRequestInput {
   modelConfigData?: Record<string, unknown> | null
 }
 
+/**
+ * The architecture facts a deployment applies to one model.
+ *
+ * `isMoe` comes from the deployment service's model resolution, not from a
+ * model-name rule or a missing expert count. A dense model's expert-parallel
+ * limits are inapplicable, so a client must not map them.
+ */
+export interface DeployModelFacts {
+  model: string
+  isMoe: boolean
+  architecture: string
+  source: 'resolved' | 'supplied-config'
+}
+
+export interface DeployModelFactsInput {
+  model: string
+  modelConfigData?: Record<string, unknown> | null
+}
+
+/** The facts request body, with the config only when the caller supplied one. */
+export function buildDeployModelFactsRequestBody(input: DeployModelFactsInput): Record<string, unknown> {
+  const body: Record<string, unknown> = { model: input.model.trim() }
+  if (input.modelConfigData != null) body.model_config_data = input.modelConfigData
+  return body
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -158,6 +184,54 @@ function parseTargets(payload: unknown): DeployTargetInfo[] {
       isDefault: raw.is_default === true,
     }
   }).filter(target => target.id.length > 0)
+}
+
+function parseModelFacts(payload: unknown): DeployModelFacts {
+  if (!isRecord(payload)) {
+    throw new DeployError('DEPLOY_INVALID_RESPONSE', 'The deployment service returned no model facts.')
+  }
+  const source = payload.source
+  if (typeof payload.model !== 'string' || payload.model.length === 0
+    || typeof payload.is_moe !== 'boolean'
+    || typeof payload.architecture !== 'string' || payload.architecture.length === 0
+    || (source !== 'resolved' && source !== 'supplied-config')) {
+    throw new DeployError('DEPLOY_INVALID_RESPONSE', 'The deployment service returned incomplete model facts.')
+  }
+  return {
+    model: payload.model,
+    isMoe: payload.is_moe,
+    architecture: payload.architecture,
+    source,
+  }
+}
+
+/**
+ * Ask the deployment service whether expert-parallel limits apply to a model.
+ *
+ * This is the same resolution the artifact renderer uses. A refusal is
+ * surfaced as a `DeployError`; the caller must not guess dense from a failed
+ * lookup.
+ */
+export async function fetchDeployModelFacts(
+  input: DeployModelFactsInput,
+  signal?: AbortSignal,
+): Promise<DeployModelFacts> {
+  let res: Response
+  try {
+    res = await fetch('/api/deploy/model-facts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(buildDeployModelFactsRequestBody(input)),
+      signal,
+    })
+  } catch (err: unknown) {
+    if (signal?.aborted) throw err
+    throw new DeployError('DEPLOY_UNAVAILABLE', 'The deployment service is unreachable.')
+  }
+  if (!res.ok) {
+    throw await readError(res, 'The deployment service could not establish model architecture facts.')
+  }
+  return parseModelFacts(await res.json())
 }
 
 /**
