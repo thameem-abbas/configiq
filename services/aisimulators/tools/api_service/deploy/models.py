@@ -75,41 +75,59 @@ class DeployRequest(BaseModel):
     )
 
 
-class DeployModelFactsRequest(BaseModel):
-    """Resolve the architecture facts a deployment applies to a model.
+class ModelInfo(BaseModel):
+    """Architecture facts for one model, resolved from its evaluated config.
 
-    The answer says whether expert-parallel limits apply to this model. It is
-    not a sizing input: the caller still deploys the engine section it
-    evaluated, with the same tensor parallelism.
+    The section is returned beside a recommendation or prediction only when the
+    request asked for ``include=model_info``. It is not a sizing input: the
+    caller still deploys the engine section it evaluated, with the same tensor
+    parallelism.
+
+    ``available`` is the answer to "could these facts be established", not a
+    default. When it is false, ``is_moe`` and ``architecture`` stay null and
+    ``reason`` explains why, so an unresolvable model is never reported as
+    dense.
+
+    The facts are classified once, before evaluation, from a config this request
+    can pin: a supplied ``model_config_data`` or a model id whose config ships
+    inside the service image. An id whose config would be fetched at evaluation
+    time, and a local checkpoint directory whose files can change, report
+    unavailable rather than resolving the config a second time and claiming the
+    two are the same. On a simulator that prices its own catalog graph, a
+    supplied config is not its input, so the facts are unavailable there too.
     """
 
-    model: str = Field(
-        min_length=1,
-        description="Hugging Face repository id to resolve, or the id a supplied config describes.",
-    )
-    model_config_data: dict[str, Any] | None = Field(
-        default=None,
+    model: str = Field(description="The model id the run evaluated.")
+    available: bool = Field(
         description=(
-            "The model's config.json. When supplied it is the authoritative "
-            "source for the facts, so an unresolvable model id still answers."
-        ),
+            "True when the model config resolved to an architecture. False "
+            "means the facts are unknown and must not be treated as dense."
+        )
     )
-
-
-class DeployModelFacts(BaseModel):
-    """The architecture facts the deployment renderer resolved for one model."""
-
-    model: str
-    is_moe: bool = Field(
+    is_moe: bool | None = Field(
+        default=None,
         description=(
             "True when expert layers exist, so expert tensor/expert parallelism "
             "apply. False means those limits are inapplicable and must not be "
-            "mapped. This is resolved from model config, never a model-name guess."
-        )
+            "mapped. Null when the facts are unavailable. Resolved from model "
+            "config, never a model-name guess."
+        ),
     )
-    architecture: str
-    source: Literal["resolved", "supplied-config"] = Field(
-        description="Where the config came from: a service lookup or the caller's config."
+    architecture: str | None = Field(
+        default=None, description="Architecture the resolved config states."
+    )
+    source: Literal["resolved", "supplied-config"] | None = Field(
+        default=None,
+        description=(
+            "Where the config came from: `resolved` for a config that ships "
+            "inside the service image (a bundled model id), `supplied-config` "
+            "for the caller's `model_config_data`. Null when the facts are "
+            "unavailable."
+        ),
+    )
+    reason: str | None = Field(
+        default=None,
+        description="Why the facts are unavailable, when `available` is false.",
     )
 
 

@@ -4,12 +4,11 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { parseEngineSection } from '@/lib/api/engine';
+import type { ModelInfo } from '@/lib/api/model-info';
 import { RhoaiDeployButton } from './RhoaiDeployButton';
 
 const adapter = vi.hoisted(() => ({ canDeploy: true, request: vi.fn() }));
-const deploy = vi.hoisted(() => ({ fetchDeployModelFacts: vi.fn() }));
 vi.mock('@/contexts/RhoaiContext', () => ({ useRhoai: () => adapter }));
-vi.mock('@/lib/api/deploy', () => deploy);
 const engine = parseEngineSection({
   model: 'Qwen/Qwen3-8B', backend: 'vllm', backend_version: '0.16.0', mode: 'agg',
   agg: { replicas: { value: 1, source: 'evaluated' }, tensor_parallel_size: { value: 1, source: 'evaluated' } },
@@ -29,12 +28,6 @@ beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   host = document.createElement('div'); document.body.append(host); root = createRoot(host);
   adapter.canDeploy = true;
-  deploy.fetchDeployModelFacts.mockReset().mockResolvedValue({
-    model: 'Qwen/Qwen3-32B',
-    isMoe: false,
-    architecture: 'Qwen3ForCausalLM',
-    source: 'resolved',
-  });
   adapter.request.mockReset().mockImplementation(async operation => {
     if (operation.action === 'projects') return { projects: ['models'] };
     if (operation.action === 'review') return {
@@ -58,8 +51,18 @@ function projectOptions() {
 function projectCalls() {
   return adapter.request.mock.calls.filter(([operation]) => operation.action === 'projects');
 }
-async function renderButton(rendered = engine) {
-  await act(async () => root.render(<RhoaiDeployButton engine={rendered} disabledReason={null} />));
+const resolvedFacts: ModelInfo = {
+  model: 'Qwen/Qwen3-32B',
+  available: true,
+  isMoe: false,
+  architecture: 'Qwen3ForCausalLM',
+  source: 'resolved',
+  reason: null,
+};
+async function renderButton(rendered = engine, modelInfo: ModelInfo | null = null) {
+  await act(async () => root.render(
+    <RhoaiDeployButton engine={rendered} disabledReason={null} modelInfo={modelInfo} />,
+  ));
 }
 async function click(label: string) { await act(async () => button(label).click()); }
 async function input(id: string, value: string) {
@@ -69,8 +72,8 @@ async function input(id: string, value: string) {
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
-async function open(rendered = engine) {
-  await renderButton(rendered);
+async function open(rendered = engine, modelInfo: ModelInfo | null = null) {
+  await renderButton(rendered, modelInfo);
   await click('Deploy to OpenShift AI');
   await act(async () => {});
   await act(async () => {
@@ -178,21 +181,17 @@ it('requires review and acknowledgement before submit, then retrieves status', a
   await click('Refresh deployment status');
   expect(adapter.request).toHaveBeenLastCalledWith({ action: 'status', namespace: 'models', name: 'example', uid: 'uid' });
 });
-it('does not ask for model facts when the expert layout already maps', async () => {
-  await open();
+it('does not claim model facts when the expert layout already maps', async () => {
+  await open(engine, resolvedFacts);
   await click('Review deployment');
-  expect(deploy.fetchDeployModelFacts).not.toHaveBeenCalled();
   expect(adapter.request).toHaveBeenLastCalledWith(expect.objectContaining({
     action: 'review', intent: expect.not.objectContaining({ modelFacts: expect.anything() }),
   }));
 });
 
-it('resolves model facts before reviewing an ambiguous expert layout', async () => {
-  await open(denseTp2);
+it('carries the facts the evaluated run resolved into the review', async () => {
+  await open(denseTp2, resolvedFacts);
   await click('Review deployment');
-  expect(deploy.fetchDeployModelFacts).toHaveBeenCalledWith({
-    model: 'Qwen/Qwen3-32B', modelConfigData: null,
-  });
   expect(adapter.request).toHaveBeenLastCalledWith(expect.objectContaining({
     action: 'review',
     intent: expect.objectContaining({
@@ -204,12 +203,16 @@ it('resolves model facts before reviewing an ambiguous expert layout', async () 
 });
 
 it('does not send a review when required model facts are unavailable', async () => {
-  deploy.fetchDeployModelFacts.mockRejectedValue(
-    new Error('The deployment service does not provide model applicability facts.'),
-  );
-  await open(denseTp2);
+  await open(denseTp2, {
+    model: 'Qwen/Qwen3-32B',
+    available: false,
+    isMoe: null,
+    architecture: null,
+    source: null,
+    reason: 'config.json could not be downloaded',
+  });
   await click('Review deployment');
-  expect(document.body.textContent).toContain('does not provide model applicability facts');
+  expect(document.body.textContent).toContain('config.json could not be downloaded');
   expect(adapter.request.mock.calls.some(([operation]) => operation.action === 'review')).toBe(false);
 });
 

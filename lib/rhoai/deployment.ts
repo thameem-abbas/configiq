@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ModelInfo } from '@/lib/api/model-info';
 
 const name = z.string().max(63).regex(/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/);
 const field = z.object({
@@ -15,6 +16,29 @@ const modelFacts = z.object({
   architecture: z.string().min(1),
   source: z.enum(['resolved', 'supplied-config']),
 }).strict();
+
+export type DeploymentModelFacts = z.infer<typeof modelFacts>;
+
+/**
+ * The intent's model-facts field from the snapshot an evaluated run returned.
+ *
+ * Returns null when the run reported no facts or could not resolve them. That
+ * is deliberately not treated as dense: the caller decides whether the facts
+ * are required and can then explain the unavailable answer instead of mapping
+ * expert limits by assumption.
+ */
+export function modelFactsFromInfo(
+  info: ModelInfo | null | undefined,
+): DeploymentModelFacts | null {
+  if (info == null || !info.available) return null;
+  if (info.isMoe == null || info.architecture == null || info.source == null) return null;
+  return {
+    model: info.model,
+    isMoe: info.isMoe,
+    architecture: info.architecture,
+    source: info.source,
+  };
+}
 
 const repositoryPart = '[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*';
 const imageReference = new RegExp(

@@ -112,37 +112,49 @@ substitutes an aggregated deployment.
 
 Expert-parallel fields are mapped by model applicability, not by name:
 
-- The review asks the deployment service's `POST /deploy/model-info` endpoint
-  only when the evaluated expert fields would otherwise decide support
+- The evaluated answer carries the model's architecture facts in a
+  `model_info` section (`include=model_info` on `/recommend` and `/predict`).
+  The section is classified once, before evaluation, from the same model config
+  the run is evaluated with, so it travels with the result and a later input
+  change cannot alter it. A bundled model id whose config ships inside the
+  service image and a caller-supplied `model_config_data` can be bound that way.
+  An id whose config would be fetched at evaluation time, or a local checkpoint
+  directory whose files can change before or during the run, reports
+  `available: false` with a reason unless the request supplies
+  `model_config_data`, rather than resolving it a second time. BLIS is an
+  explicit exception: it prices its own catalog graph, so a supplied config is
+  not its input and the section is unavailable there. The dashboard
+  integration asks for it server-side; a review uses it only when
+  the evaluated expert fields would otherwise decide support
   (`moe_tensor_parallel_size` differs from `tensor_parallel_size`, or
-  `moe_expert_parallel_size` is not 1). The service resolves the same model
-  config and MoE check the artifact renderer uses.
-- If the service reports `is_moe: false`, only the neutral expert state is
+  `moe_expert_parallel_size` is not 1).
+- If the facts report `is_moe: false`, only the neutral expert state is
   dropped: `moe_expert_parallel_size` absent or 1, and
   `moe_tensor_parallel_size` absent, 1, or equal to tensor parallelism. Tensor
   parallelism is unchanged, so a dense model evaluated at TP=2 with ETP=EP=1
   deploys with TP=2. A non-neutral value (EP>1, or an unrelated ETP) is refused
   as an unproven translation; the adapter does not declare the recommendation
   invalid.
-- The SDK's `check_is_moe` verdict is authoritative in both directions. The
-  facts endpoint only adds failures the SDK reports (an unresolvable model or
-  config, an unsupported architecture) and a missing architecture; it does not
-  reinterpret `num_experts`/`topk`/`hybrid_override_pattern` to second-guess a
-  successful dense answer. A family whose parser defaults expert metadata to
-  zero therefore reports the same dense verdict here that the renderer and the
-  scheduler already use, including Qwen3.5. The endpoint does not claim general
-  completeness validation for metadata the SDK accepts.
-- If the service reports `is_moe: true`, the existing limits remain: expert
+- The SDK's `check_is_moe` verdict is authoritative in both directions. An
+  unresolvable model or config, an unsupported architecture, or a missing
+  architecture makes the section report `available: false` with a reason
+  instead of failing the sizing answer; it never becomes a dense verdict. The
+  section does not reinterpret `num_experts`/`topk`/`hybrid_override_pattern` to
+  second-guess a successful dense answer. A family whose parser defaults expert
+  metadata to zero therefore reports the same dense verdict here that the
+  renderer and the scheduler already use, including Qwen3.5. It does not claim
+  general completeness validation for metadata the SDK accepts.
+- If the facts report `is_moe: true`, the existing limits remain: expert
   tensor parallelism must equal tensor parallelism and expert parallelism must
   be 1. Independent or sharded expert layouts remain explicitly unsupported
   until the team approves and verifies their runtime mapping.
-- A review that cannot obtain the facts for an ambiguous layout fails with a
-  diagnostic. It never treats a failed lookup, a null expert count, or a model
-  name as evidence that the model is dense.
-- Facts carry the model id they describe. A review rejects facts that do not
-  match the evaluated model. A supplied model config is the authority when one
-  is available, so a custom or unresolved id is not classified by string
-  heuristics.
+- A review that needs the facts for an ambiguous layout and finds them
+  unavailable or absent fails with a diagnostic. It never treats a failed
+  lookup, a null expert count, or a model name as evidence that the model is
+  dense.
+- Facts carry the model id the evaluated run reported. A supplied model config
+  is the authority when one was available, so a custom or unresolved id is not
+  classified by string heuristics.
 
 This makes the AISimulators deployment service a dependency of an ambiguous
 RHOAI review. The public `https://aisimulators.configiq.dev` build is not being
@@ -155,11 +167,11 @@ the public simulator and `AICOSTINGS_GATEWAY_URL` remain unchanged. Any other
 deployment still talking to the public simulator gets the capability-gap
 message until that service is updated.
 
-Route naming: current source calls `POST /deploy/model-info`. The
-`AISIM_MODEL_FACTS_UNAVAILABLE` error code keeps its historical name. The
-2026-12-06 Janus API and web images predate the rename and still call or serve
-`/deploy/model-facts`; roll out the API and web together because the old and new
-routes do not overlap.
+The standalone `POST /deploy/model-info` endpoint is gone; the facts now come
+with the evaluated answer. Roll out the API and web together: a web image that
+still calls the removed route cannot obtain the facts, and an older API image
+serves no `model_info` section, so a review that needs the facts reports the
+capability gap instead of assuming a dense model.
 
 No model credentials, external route, or additional RBAC are created. Image
 version compatibility and GPU label selection are explicit review assumptions;
@@ -317,9 +329,10 @@ llm-d vendor tree. The overlay is valid only while `pyproject.toml`,
 Pre-deployment container checks with networking disabled and an arbitrary
 UID/GID `10001:0` passed: `GET /systems` returned 200, and
 `POST /deploy/model-facts` for `Qwen/Qwen3-32B` returned 200 with a dense
-verdict. This evidence records the historical endpoint. Current source uses
-`/deploy/model-info`; the images from this build were not rebuilt for the
-rename. Server-side dry-run of the Deployment and Service also passed.
+verdict. This evidence records a historical endpoint that current source no
+longer serves; the facts now arrive with the evaluated answer as
+`include=model_info`. Server-side dry-run of the Deployment and Service also
+passed.
 
 The `configiq-aisimulators` Deployment and ClusterIP Service, the web image and
 the plugin image all rolled out successfully. The deployed web completed a live

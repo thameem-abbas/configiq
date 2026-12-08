@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ModelInfo } from '@/lib/api/model-info';
 import {
-  buildAggregatedService, deploymentIntentSchema, needsModelFacts, type DeploymentIntent,
+  buildAggregatedService, deploymentIntentSchema, modelFactsFromInfo, needsModelFacts,
+  type DeploymentIntent,
 } from './deployment';
 import { createDeploymentOperations } from './operations';
 
@@ -82,6 +84,40 @@ describe('aggregated LLMInferenceService mapping', () => {
     input.engine.agg.max_model_len = resolved(8192);
     input.engine.agg.tensor_parallel_size = resolved(0);
     expect(() => buildAggregatedService(input)).toThrow('resolved positive');
+  });
+});
+
+describe('model facts travelling with the result', () => {
+  const info = (overrides: Partial<ModelInfo> = {}): ModelInfo => ({
+    model: 'Qwen/Qwen3-32B',
+    available: true,
+    isMoe: false,
+    architecture: 'Qwen3ForCausalLM',
+    source: 'resolved' as const,
+    reason: null,
+    ...overrides,
+  });
+
+  it('maps an available snapshot to the intent field without a second lookup', () => {
+    expect(modelFactsFromInfo(info())).toEqual(denseFacts);
+  });
+
+  it('maps a supplied-config snapshot and keeps its provenance', () => {
+    expect(modelFactsFromInfo(info({ source: 'supplied-config' }))?.source)
+      .toBe('supplied-config');
+  });
+
+  it('never turns an unavailable answer into a dense model', () => {
+    expect(modelFactsFromInfo(info({
+      available: false, isMoe: null, architecture: null, source: null,
+      reason: 'config.json could not be downloaded',
+    }))).toBeNull();
+    expect(modelFactsFromInfo(null)).toBeNull();
+  });
+
+  it('requires every fact the mapper consumes', () => {
+    expect(modelFactsFromInfo(info({ architecture: null }))).toBeNull();
+    expect(modelFactsFromInfo(info({ isMoe: null }))).toBeNull();
   });
 });
 

@@ -630,13 +630,18 @@ def _post_process_kustomization(contents: str, namespace: str, mode: str) -> str
     return yaml.safe_dump(kustomization, sort_keys=False)
 
 
-def resolve_model_facts(model_path: str) -> Any:
+def resolve_model_facts(model_path: str, *, model_info: dict | None = None) -> Any:
     """Resolve the architecture facts the deployment renderer already uses.
 
     This is the single classification path: the same normalized model config
     and MoE check build the generator's facts and answer a caller that only
     needs to know whether expert-parallel limits apply. It never guesses from a
     model name or from a missing expert count.
+
+    ``model_info`` is an already-resolved config from the run being described.
+    A caller that captured one must pass it so the facts are classified from
+    the config the run evaluated, not from a second lookup that could return a
+    different checkpoint.
 
     The SDK's ``check_is_moe`` verdict is authoritative. This only adds the
     failures the SDK reports as errors (an unresolvable config or architecture)
@@ -646,16 +651,24 @@ def resolve_model_facts(model_path: str) -> Any:
     try:
         from aisimulate.generator.request import ModelFacts
         from aisimulate.sdk.models import check_is_moe
-        from aisimulate.sdk.utils import get_model_config_from_model_path
     except Exception as exc:  # pragma: no cover - the image always ships the SDK
         raise DeployModelFactsError(
             f"the installed model SDK cannot resolve architecture facts: {exc}"
         ) from exc
 
-    try:
-        info = get_model_config_from_model_path(model_path)
-    except Exception as exc:
-        raise DeployModelFactsError(str(exc)) from exc
+    if model_info is None:
+        try:
+            from aisimulate.sdk.utils import get_model_config_from_model_path
+        except Exception as exc:  # pragma: no cover - the image always ships the SDK
+            raise DeployModelFactsError(
+                f"the installed model SDK cannot resolve architecture facts: {exc}"
+            ) from exc
+        try:
+            info = get_model_config_from_model_path(model_path)
+        except Exception as exc:
+            raise DeployModelFactsError(str(exc)) from exc
+    else:
+        info = model_info
     if not isinstance(info, dict):
         raise DeployModelFactsError("the resolved model config is not an object")
     architecture = info.get("architecture")
@@ -675,8 +688,8 @@ def _model_facts(model_path: str) -> Any | None:
     """The generator's model facts, or None when they cannot be established.
 
     Generation falls back to resolving the model id exactly as the evaluation
-    did, so a facts failure must not prevent an artifact. The dedicated facts
-    endpoint reports the same failure explicitly instead.
+    did, so a facts failure must not prevent an artifact. ``include=model_info``
+    reports the same failure explicitly instead.
     """
     try:
         return resolve_model_facts(model_path)

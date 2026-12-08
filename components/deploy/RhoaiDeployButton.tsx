@@ -7,9 +7,11 @@ import {
   ModalFooter, ModalHeader, TextInput, Checkbox,
 } from '@patternfly/react-core';
 import type { EngineSection } from '@/lib/api/engine';
-import { fetchDeployModelFacts } from '@/lib/api/deploy';
+import type { ModelInfo } from '@/lib/api/model-info';
 import { useRhoai } from '@/contexts/RhoaiContext';
-import { deploymentIntentSchema, needsModelFacts } from '@/lib/rhoai/deployment';
+import {
+  deploymentIntentSchema, modelFactsFromInfo, needsModelFacts,
+} from '@/lib/rhoai/deployment';
 import { FieldHelp } from '@/components/ui/FieldHelp';
 
 const reviewSchema = z.object({
@@ -23,10 +25,13 @@ function describeError(error: unknown, fallback = 'Deployment request failed.') 
     : error instanceof Error ? error.message : fallback;
 }
 
-export function RhoaiDeployButton({ engine, disabledReason, modelConfigData = null }: {
+export function RhoaiDeployButton({
+  engine, disabledReason, modelConfigData = null, modelInfo = null,
+}: {
   engine: EngineSection | null;
   disabledReason: string | null;
   modelConfigData?: Record<string, unknown> | null;
+  modelInfo?: ModelInfo | null;
 }) {
   const { canDeploy } = useRhoai();
   const [open, setOpen] = useState(false);
@@ -36,14 +41,16 @@ export function RhoaiDeployButton({ engine, disabledReason, modelConfigData = nu
       Deploy to OpenShift AI
     </Button>
     {open && engine && <DeploymentDialog key={JSON.stringify(engine)} engine={engine}
-      disabledReason={disabledReason} modelConfigData={modelConfigData} onClose={() => setOpen(false)} />}
+      disabledReason={disabledReason} modelConfigData={modelConfigData} modelInfo={modelInfo}
+      onClose={() => setOpen(false)} />}
   </>;
 }
 
-function DeploymentDialog({ engine, disabledReason, modelConfigData, onClose }: {
+function DeploymentDialog({ engine, disabledReason, modelConfigData, modelInfo, onClose }: {
   engine: EngineSection;
   disabledReason: string | null;
   modelConfigData: Record<string, unknown> | null;
+  modelInfo: ModelInfo | null;
   onClose: () => void;
 }) {
   const { request } = useRhoai();
@@ -158,9 +165,16 @@ function DeploymentDialog({ engine, disabledReason, modelConfigData, onClose }: 
             ...fields, namespace, engine, modelUri: `hf://${engine.model}`,
             nodeSelector: JSON.parse(fields.nodeSelector), cpu: Number(fields.cpu), memoryGi: Number(fields.memoryGi),
           });
-          const modelFacts = needsModelFacts(intent)
-            ? await fetchDeployModelFacts({ model: intent.engine.model, modelConfigData })
-            : null;
+          // The facts travel with the evaluated result. They are sent only for
+          // the ambiguous expert layouts that consume them; when such a layout
+          // did not establish them, refuse instead of assuming a dense model.
+          const required = needsModelFacts(intent);
+          const modelFacts = required ? modelFactsFromInfo(modelInfo) : null;
+          if (required && modelFacts == null) {
+            throw new Error(modelInfo?.reason
+              ? `This deployment needs the model's architecture facts, but they are unavailable: ${modelInfo.reason}`
+              : 'This deployment needs the model\'s architecture facts, but the result did not report them. Recalculate in the RHOAI integration before deploying.');
+          }
           setReview(reviewSchema.parse(await request({
             action: 'review', intent: modelFacts ? { ...intent, modelFacts } : intent,
           })));

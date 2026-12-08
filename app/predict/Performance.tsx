@@ -1285,6 +1285,7 @@ export default function Performance() {
       cloudRatePerHour: gpuPricePerHour,
       hardwareCostUsd: catalogGpuForPricing?.hardware_cost_usd ?? null,
       result: testResult,
+      modelInfo: testResult.modelInfo ?? null,
       deploymentModelConfigData: needsHfConfig(model, catalogModels) ? (hfConfig as Record<string, unknown> | null) : null,
     });
   };
@@ -1706,6 +1707,7 @@ export default function Performance() {
               engine={testResult?.engine ?? null}
               disabledReason={deployDisabledReason}
               modelConfigData={deployModelConfigData}
+              modelInfo={testResult?.modelInfo ?? null}
             />
             {deploymentEnabled && (
               <DeployArtifactButton

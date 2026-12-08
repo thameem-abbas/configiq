@@ -3,11 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { EngineSection } from '../engine'
 import {
-  buildDeployModelFactsRequestBody,
   buildDeployRequestBody,
   DeployError,
   downloadDeployArtifact,
-  fetchDeployModelFacts,
   fetchDeployTargets,
   renderDeployArtifact,
   resolveDeployTargetId,
@@ -173,80 +171,6 @@ describe('buildDeployRequestBody', () => {
 
     expect(buildDeployRequestBody(input({ modelConfigData })).model_config_data).toEqual(modelConfigData)
     expect(buildDeployRequestBody(input({ modelConfigData: null })).model_config_data).toBeUndefined()
-  })
-})
-
-describe('fetchDeployModelFacts', () => {
-  it('sends the model and only a supplied config', () => {
-    expect(buildDeployModelFactsRequestBody({ model: ' Qwen/Qwen3-32B ' })).toEqual({
-      model: 'Qwen/Qwen3-32B',
-    })
-    const modelConfigData = { hidden_size: 5120, num_hidden_layers: 64 }
-    expect(buildDeployModelFactsRequestBody({
-      model: 'configiq/custom-model', modelConfigData,
-    })).toEqual({
-      model: 'configiq/custom-model',
-      model_config_data: modelConfigData,
-    })
-  })
-
-  it('parses the service classification without inventing applicability', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({
-      model: 'Qwen/Qwen3-32B',
-      is_moe: false,
-      architecture: 'Qwen3ForCausalLM',
-      source: 'resolved',
-    }))
-    vi.stubGlobal('fetch', fetchMock)
-
-    const facts = await fetchDeployModelFacts({ model: 'Qwen/Qwen3-32B' })
-
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/deploy/model-info')
-    const init = fetchMock.mock.calls[0][1] as RequestInit
-    expect(init.method).toBe('POST')
-    expect(JSON.parse(init.body as string)).toEqual({ model: 'Qwen/Qwen3-32B' })
-    expect(facts).toEqual({
-      model: 'Qwen/Qwen3-32B',
-      isMoe: false,
-      architecture: 'Qwen3ForCausalLM',
-      source: 'resolved',
-    })
-  })
-
-  it('refuses incomplete facts instead of treating them as dense', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({
-      model: 'Qwen/Qwen3-32B',
-      architecture: 'Qwen3ForCausalLM',
-      source: 'resolved',
-    })))
-
-    await expect(fetchDeployModelFacts({ model: 'Qwen/Qwen3-32B' })).rejects.toMatchObject({
-      code: 'DEPLOY_INVALID_RESPONSE',
-    })
-  })
-
-  it('surfaces an unresolved model as the service stated it', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({
-      detail: "could not establish model applicability for 'Unknown/Model': config.json could not be downloaded",
-    }, 422)))
-
-    await expect(fetchDeployModelFacts({ model: 'Unknown/Model' })).rejects.toMatchObject({
-      code: 'DEPLOY_FAILED',
-      message: expect.stringContaining('could not establish model applicability'),
-    })
-  })
-
-  it('surfaces a deployment service without the endpoint', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({
-      error: {
-        code: 'AISIM_MODEL_FACTS_UNAVAILABLE',
-        message: 'The deployment service does not provide model applicability facts.',
-      },
-    }, 503)))
-
-    await expect(fetchDeployModelFacts({ model: 'Qwen/Qwen3-32B' })).rejects.toMatchObject({
-      code: 'AISIM_MODEL_FACTS_UNAVAILABLE',
-    })
   })
 })
 
