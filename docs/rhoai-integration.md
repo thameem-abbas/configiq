@@ -112,7 +112,7 @@ substitutes an aggregated deployment.
 
 Expert-parallel fields are mapped by model applicability, not by name:
 
-- The review asks the deployment service's `POST /deploy/model-facts` endpoint
+- The review asks the deployment service's `POST /deploy/model-info` endpoint
   only when the evaluated expert fields would otherwise decide support
   (`moe_tensor_parallel_size` differs from `tensor_parallel_size`, or
   `moe_expert_parallel_size` is not 1). The service resolves the same model
@@ -154,6 +154,12 @@ Only the Janus web `AISIMULATORS_GATEWAY_URL` points at that internal Service;
 the public simulator and `AICOSTINGS_GATEWAY_URL` remain unchanged. Any other
 deployment still talking to the public simulator gets the capability-gap
 message until that service is updated.
+
+Route naming: current source calls `POST /deploy/model-info`. The
+`AISIM_MODEL_FACTS_UNAVAILABLE` error code keeps its historical name. The
+2026-12-06 Janus API and web images predate the rename and still call or serve
+`/deploy/model-facts`; roll out the API and web together because the old and new
+routes do not overlap.
 
 No model credentials, external route, or additional RBAC are created. Image
 version compatibility and GPU label selection are explicit review assumptions;
@@ -311,7 +317,9 @@ llm-d vendor tree. The overlay is valid only while `pyproject.toml`,
 Pre-deployment container checks with networking disabled and an arbitrary
 UID/GID `10001:0` passed: `GET /systems` returned 200, and
 `POST /deploy/model-facts` for `Qwen/Qwen3-32B` returned 200 with a dense
-verdict. Server-side dry-run of the Deployment and Service also passed.
+verdict. This evidence records the historical endpoint. Current source uses
+`/deploy/model-info`; the images from this build were not rebuilt for the
+rename. Server-side dry-run of the Deployment and Service also passed.
 
 The `configiq-aisimulators` Deployment and ClusterIP Service, the web image and
 the plugin image all rolled out successfully. The deployed web completed a live

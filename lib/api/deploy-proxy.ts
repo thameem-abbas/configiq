@@ -14,7 +14,7 @@ import { recordErrorCode } from '@/lib/otel-metrics'
 
 const DEPLOY_ROUTE = '/api/deploy'
 const TARGETS_ROUTE = '/api/deploy/targets'
-const MODEL_FACTS_ROUTE = '/api/deploy/model-facts'
+const MODEL_FACTS_ROUTE = '/api/deploy/model-info'
 
 function notConfigured(route: string): NextResponse {
   recordErrorCode(route, 'AISIM_NOT_CONFIGURED', 503)
@@ -88,7 +88,7 @@ export async function handleDeployTargets(req: NextRequest): Promise<NextRespons
   }
 }
 
-/** POST /api/deploy/model-facts -> AISimulators POST /deploy/model-facts. */
+/** POST /api/deploy/model-info -> AISimulators POST /deploy/model-info. */
 export async function handleDeployModelFacts(req: NextRequest): Promise<NextResponse> {
   const baseUrl = process.env.AISIMULATORS_GATEWAY_URL
   if (!baseUrl) return notConfigured(MODEL_FACTS_ROUTE)
@@ -105,7 +105,7 @@ export async function handleDeployModelFacts(req: NextRequest): Promise<NextResp
   }
 
   try {
-    const res = await fetch(`${baseUrl}/deploy/model-facts`, {
+    const res = await fetch(`${baseUrl}/deploy/model-info`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body),
@@ -114,13 +114,15 @@ export async function handleDeployModelFacts(req: NextRequest): Promise<NextResp
     if (res.status === 404) {
       // A deployment that predates this endpoint must say so; a bare 404 would
       // look like a missing model and invite a guess about the architecture.
+      // The error code keeps its historical model-facts name so clients do not
+      // have to change alongside the route rename.
       recordErrorCode(MODEL_FACTS_ROUTE, 'AISIM_MODEL_FACTS_UNAVAILABLE', 503)
       return NextResponse.json({
         status: 'failed',
         error: {
           code: 'AISIM_MODEL_FACTS_UNAVAILABLE',
           message: 'The deployment service does not provide model applicability facts. '
-            + 'Update it to a release that includes POST /deploy/model-facts.',
+            + 'Update it to a release that includes POST /deploy/model-info.',
         },
       }, { status: 503 })
     }

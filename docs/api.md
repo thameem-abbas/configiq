@@ -23,7 +23,7 @@ them; absent means unavailable, never zero.
 | GET | `/networks` | List network fabrics reported by the serving simulator |
 | GET | `/simulators` | List simulators this deployment can run, and the default |
 | GET | `/deploy/targets` | List the deployment targets this service can render, with their pins |
-| POST | `/deploy/model-facts` | Resolve whether expert-parallel limits apply to a model |
+| POST | `/deploy/model-info` | Resolve whether expert-parallel limits apply to a model |
 | POST | `/deploy` | Render a deployable Kubernetes bundle from an evaluated engine section |
 | GET | `/metrics` | Service metrics via content negotiation |
 
@@ -167,7 +167,7 @@ the render-gate checks that verified them, and any accepted departure (such as a
 deliberate engine release mismatch). Add `?format=zip` for the same bundle as an
 archive with the scripts' executable bit preserved.
 
-`POST /deploy/model-facts` reports whether a model has expert layers, using the
+`POST /deploy/model-info` reports whether a model has expert layers, using the
 same model config and MoE check the renderer uses. It is not a sizing result:
 it answers whether expert tensor/expert parallelism apply at all, so a client
 that assembles its own manifest does not have to guess from a model name or from
@@ -182,6 +182,10 @@ never reported as dense. Otherwise the SDK's classification is authoritative:
 the endpoint reports its dense or MoE verdict and does not reinterpret raw
 expert counts to overturn it. It makes no completeness claim about metadata the
 SDK accepts.
+
+The route was renamed from `/deploy/model-facts`. A service image built before
+the rename only serves the old path, so the API and its clients must be updated
+together.
 
 A validated recipe often needs settings no engine limit names: an attention
 backend, a tool-call parser, an environment variable. Each role's `extra_args`

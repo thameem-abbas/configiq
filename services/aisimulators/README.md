@@ -23,7 +23,7 @@ the `aisimulate` and `aisimulate_core` APIs used by this service.
 | GET | `/networks` | Network fabrics (per `simulator`; empty when it models none) |
 | GET | `/simulators` | Simulator identity, label, description, version, and revision |
 | GET | `/deploy/targets` | Deployment targets, their pins, and whether this deployment can render them |
-| POST | `/deploy/model-facts` | Whether expert-parallel limits apply to a model, resolved from its config |
+| POST | `/deploy/model-info` | Whether expert-parallel limits apply to a model, resolved from its config |
 | POST | `/deploy` | Deployable artifact rendered from an evaluated `engine` section |
 
 `/recommend`, `/predict`, and `/estimate` accept an `include` query parameter for
@@ -288,9 +288,9 @@ so a client with no saved choice does not have to infer one from catalog order.
 A default the deployment marks unavailable is not usable, and a client falls
 back to the first available target.
 
-### Model architecture facts (`/deploy/model-facts`)
+### Model architecture facts (`/deploy/model-info`)
 
-`POST /deploy/model-facts` answers whether expert-parallel limits apply to a
+`POST /deploy/model-info` answers whether expert-parallel limits apply to a
 model. It resolves the same normalized model config and MoE check the artifact
 renderer uses, so a client that assembles its own manifest does not need a
 second classifier or a model-name rule:
@@ -307,6 +307,11 @@ second classifier or a model-name rule:
   "source": "resolved"
 }
 ```
+
+The route was renamed from `/deploy/model-facts`. The response schema and the
+browser error code `AISIM_MODEL_FACTS_UNAVAILABLE` keep the internal model-facts
+name. A service image built before the rename only serves the old path, so the
+API and its web client must be rolled out together.
 
 `is_moe: false` means the model has no expert layers, so expert tensor/expert
 parallelism values do not apply and must not be mapped. `is_moe: true` means

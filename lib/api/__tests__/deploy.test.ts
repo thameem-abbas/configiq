@@ -201,7 +201,7 @@ describe('fetchDeployModelFacts', () => {
 
     const facts = await fetchDeployModelFacts({ model: 'Qwen/Qwen3-32B' })
 
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/deploy/model-facts')
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/deploy/model-info')
     const init = fetchMock.mock.calls[0][1] as RequestInit
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body as string)).toEqual({ model: 'Qwen/Qwen3-32B' })

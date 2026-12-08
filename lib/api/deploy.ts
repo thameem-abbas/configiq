@@ -218,7 +218,7 @@ export async function fetchDeployModelFacts(
 ): Promise<DeployModelFacts> {
   let res: Response
   try {
-    res = await fetch('/api/deploy/model-facts', {
+    res = await fetch('/api/deploy/model-info', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(buildDeployModelFactsRequestBody(input)),

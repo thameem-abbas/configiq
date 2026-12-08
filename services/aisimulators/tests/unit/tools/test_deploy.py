@@ -757,7 +757,7 @@ class TestModelFacts:
 
         monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
 
-        response = client.post("/deploy/model-facts", json={"model": "Qwen/Qwen3-32B"})
+        response = client.post("/deploy/model-info", json={"model": "Qwen/Qwen3-32B"})
 
         assert response.status_code == 200, response.text
         assert response.json() == {
@@ -775,7 +775,7 @@ class TestModelFacts:
             lambda path: SimpleNamespace(is_moe=True, architecture="Qwen3MoeForCausalLM"),
         )
 
-        response = client.post("/deploy/model-facts", json={"model": "Qwen/Qwen3-235B-A22B"})
+        response = client.post("/deploy/model-info", json={"model": "Qwen/Qwen3-235B-A22B"})
 
         assert response.status_code == 200, response.text
         assert response.json()["is_moe"] is True
@@ -799,7 +799,7 @@ class TestModelFacts:
         }
 
         response = client.post(
-            "/deploy/model-facts",
+            "/deploy/model-info",
             json={"model": "Qwen/Qwen3-32B", "model_config_data": config},
         )
 
@@ -830,7 +830,7 @@ class TestModelFacts:
         }
 
         response = client.post(
-            "/deploy/model-facts",
+            "/deploy/model-info",
             json={"model": "example/extra-expert-keys", "model_config_data": config},
         )
 
@@ -854,7 +854,7 @@ class TestModelFacts:
         }
 
         response = client.post(
-            "/deploy/model-facts",
+            "/deploy/model-info",
             json={"model": "Qwen/Qwen3-235B-A22B", "model_config_data": config},
         )
 
@@ -866,7 +866,7 @@ class TestModelFacts:
         # No mock: the real parser must reject the architecture before any
         # dense classification can be inferred.
         response = client.post(
-            "/deploy/model-facts",
+            "/deploy/model-info",
             json={
                 "model": "example/unknown-architecture",
                 "model_config_data": {"architectures": ["SomeUnknownForCausalLM"]},
@@ -878,7 +878,7 @@ class TestModelFacts:
 
     def test_the_upstream_resolver_refuses_a_config_without_architectures(self):
         response = client.post(
-            "/deploy/model-facts",
+            "/deploy/model-info",
             json={
                 "model": "example/no-architecture",
                 "model_config_data": {"hidden_size": 4096},
@@ -912,7 +912,7 @@ class TestModelFacts:
         }
 
         response = client.post(
-            "/deploy/model-facts",
+            "/deploy/model-info",
             json={"model": "Qwen/Qwen3.5-MoE", "model_config_data": config},
         )
 
@@ -942,7 +942,7 @@ class TestModelFacts:
         }
 
         response = client.post(
-            "/deploy/model-facts",
+            "/deploy/model-info",
             json={"model": "Qwen/Qwen3.5-27B", "model_config_data": config},
         )
 
@@ -966,7 +966,7 @@ class TestModelFacts:
         monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
 
         response = client.post(
-            "/deploy/model-facts",
+            "/deploy/model-info",
             json={"model": "configiq/custom-model", "model_config_data": supplied},
         )
 
@@ -981,7 +981,7 @@ class TestModelFacts:
 
         monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
 
-        response = client.post("/deploy/model-facts", json={"model": "Unknown/Model"})
+        response = client.post("/deploy/model-info", json={"model": "Unknown/Model"})
 
         assert response.status_code == 422
         detail = response.json()["detail"]
@@ -996,7 +996,7 @@ class TestModelFacts:
 
         monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
 
-        response = client.post("/deploy/model-facts", json={"model": "Unknown/Model"})
+        response = client.post("/deploy/model-info", json={"model": "Unknown/Model"})
 
         assert response.status_code == 422
         assert "states no architecture" in response.json()["detail"]
@@ -1011,7 +1011,7 @@ class TestModelFacts:
 
         monkeypatch.setattr(app_module, "resolve_model_facts", fake_resolve)
 
-        response = client.post("/deploy/model-facts", json={"model": "../etc/passwd"})
+        response = client.post("/deploy/model-info", json={"model": "../etc/passwd"})
 
         assert response.status_code == 422
         assert "Hugging Face repository id" in response.json()["detail"]

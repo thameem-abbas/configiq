@@ -7106,7 +7106,7 @@ def get_deploy_targets():
 _MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
-@app.post("/deploy/model-facts", response_model=DeployModelFacts)
+@app.post("/deploy/model-info", response_model=DeployModelFacts)
 def post_deploy_model_facts(req: DeployModelFactsRequest):
     """Report whether expert-parallel limits apply to a model.
 

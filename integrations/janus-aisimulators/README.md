@@ -20,6 +20,12 @@ The parent built and pushed all three images to
 | Web, 2026-12-06 build | `sha256:f17d2dda4d2b88b0c8b7914b09d9c570f2b1cc10ecdf4fd7da70173d46a630dd` |
 | Plugin, 2026-12-06 build | `sha256:e9f65323f841521be0cd41e15c41adb79104688f1ad62c5470cb2284b7202f2b` |
 
+Route rename pending rollout: current source exposes and calls
+`POST /deploy/model-info`. The digest and tag above, and the running Deployment,
+still expose the historical `/deploy/model-facts`. Rebuild and roll out the API
+and web together; the old and new routes do not overlap. The
+`AISIM_MODEL_FACTS_UNAVAILABLE` error code keeps its historical name.
+
 The API image is the temporary overlay described below, built on the published
 `ghcr.io/redhat-performance/aisimulators` 0.5.2 digest
 `sha256:3be1927ade19744998828a5f50f56d9f8ac0ea4b3c7e91c2f837c2f95ccfb451`
@@ -30,8 +36,8 @@ Pre-deployment container checks passed with networking disabled and an
 arbitrary UID/GID `10001:0`:
 
 - `GET /systems` returned 200.
-- `POST /deploy/model-facts` for `Qwen/Qwen3-32B` returned 200 with a dense
-  verdict.
+- `POST /deploy/model-facts` (historical endpoint in this image) for
+  `Qwen/Qwen3-32B` returned 200 with a dense verdict.
 
 Server-side dry-run of the Deployment and Service passed before creation. The
 parent then created the `configiq-aisimulators` Deployment and Service in
@@ -211,8 +217,9 @@ Deleting the private Deployment and Service has no effect on the public
 - `HOME`, `TMPDIR`, and `XDG_CACHE_HOME` point into the writable `/tmp`
   emptyDir because the pod runs under an arbitrary UID.
 - Bundled catalog model configs ship in the SDK, so normal catalog and
-  prediction requests do not need internet egress. `POST /deploy/model-facts`
-  can still fetch `huggingface.co` when a caller supplies only a model id for a
+  prediction requests do not need internet egress. `POST /deploy/model-info`
+  (historical `/deploy/model-facts` in the deployed image) can still fetch
+  `huggingface.co` when a caller supplies only a model id for a
   model that is not bundled and supplies no config; the ConfigIQ web normally
   supplies the config for custom models. No Hugging Face token is configured
   here, so gated models depend on the caller supplying config metadata.

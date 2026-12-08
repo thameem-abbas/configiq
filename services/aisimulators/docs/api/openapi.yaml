@@ -653,7 +653,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeployTargetsResponse'
 
-  /deploy/model-facts:
+  /deploy/model-info:
     post:
       operationId: deployModelFacts
       tags: [deployment]
