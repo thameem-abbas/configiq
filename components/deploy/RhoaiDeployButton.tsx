@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import {
   Alert, Button, Form, FormGroup, FormSelect, FormSelectOption, Modal, ModalBody,
@@ -16,6 +16,12 @@ const reviewSchema = z.object({
   reviewId: z.string().uuid(), manifest: z.unknown(), warnings: z.array(z.string()),
 });
 const receiptSchema = z.object({ namespace: z.string(), name: z.string(), uid: z.string() });
+
+function describeError(error: unknown, fallback = 'Deployment request failed.') {
+  return error instanceof z.ZodError
+    ? error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('\n')
+    : error instanceof Error ? error.message : fallback;
+}
 
 export function RhoaiDeployButton({ engine, disabledReason, modelConfigData = null }: {
   engine: EngineSection | null;
@@ -43,6 +49,9 @@ function DeploymentDialog({ engine, disabledReason, modelConfigData, onClose }: 
   const { request } = useRhoai();
   const [projects, setProjects] = useState<string[]>([]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState('');
+  const projectsRequest = useRef<Promise<string[]> | null>(null);
   const [namespace, setNamespace] = useState('');
   const [fields, setFields] = useState({
     name: '', image: '', gpuResource: 'nvidia.com/gpu', nodeSelector: '{}', cpu: '', memoryGi: '',
@@ -54,13 +63,33 @@ function DeploymentDialog({ engine, disabledReason, modelConfigData, onClose }: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const pending = projectsRequest.current ??= request({ action: 'projects' }).then(
+      result => z.object({ projects: z.array(z.string()) }).parse(result).projects,
+    );
+    pending.then(
+      result => {
+        if (!active) return;
+        setProjects(result);
+        setProjectsLoaded(true);
+        setProjectsLoading(false);
+        setNamespace(current => (current && !result.includes(current) ? '' : current));
+      },
+      error => {
+        if (!active) return;
+        setProjectsLoading(false);
+        setProjectsError(describeError(error, 'Could not load permitted projects.'));
+      },
+    );
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per dialog open; the ref dedupes the StrictMode double effect
+  }, []);
   async function run(action: () => Promise<void>) {
     setBusy(true); setError('');
     try { await action(); }
     catch (error) {
-      setError(error instanceof z.ZodError
-        ? error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('\n')
-        : error instanceof Error ? error.message : 'Deployment request failed.');
+      setError(describeError(error));
     }
     finally { setBusy(false); }
   }
@@ -75,16 +104,14 @@ function DeploymentDialog({ engine, disabledReason, modelConfigData, onClose }: 
       {submitted && !receipt && <Alert isInline variant="warning"
         title={`Submission attempted. Check ${namespace}/${fields.name} in the dashboard before creating another deployment.`} />}
       {!submitted && <Form>
-        <Button variant="secondary" isDisabled={busy} onClick={() => void run(async () => {
-          const result = z.object({ projects: z.array(z.string()) }).parse(await request({ action: 'projects' }));
-          setProjects(result.projects);
-          setProjectsLoaded(true);
-          if (!result.projects.includes(namespace)) { setNamespace(''); invalidate(); }
-        })}>Load permitted projects</Button>
+        {projectsLoading && <Alert isInline variant="info" title="Loading permitted projects." />}
+        {projectsError && <Alert isInline variant="danger" title="Could not load permitted projects.">
+          {projectsError}
+        </Alert>}
         {projectsLoaded && projects.length === 0 && <Alert isInline variant="warning"
           title="No projects currently permit deployment creation and status access." />}
         <FormGroup label="Project" fieldId="rhoai-project" isRequired>
-          <FormSelect id="rhoai-project" value={namespace} isDisabled={busy} onChange={(_, value) => {
+          <FormSelect id="rhoai-project" value={namespace} isDisabled={busy || projectsLoading} onChange={(_, value) => {
             setNamespace(value); invalidate();
           }}>
             <FormSelectOption value="" label="Select a project" />

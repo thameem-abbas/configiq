@@ -83,7 +83,9 @@ authorization and admission.
 Recommend sizing and Predict performance expose the same `RhoaiDeployButton`,
 independently of the artifact-download setting. Standalone renders no button.
 
-1. Load permitted projects and select a project.
+1. Opening the dialog automatically loads the projects you are permitted to deploy
+   to, showing a loading state while the check runs; select a project once the
+   list resolves. There is no manual load button.
 2. Supply a new resource name, tagged or digest-pinned image, GPU resource, node selector, CPU
    cores and host memory per replica.
 3. Review: the parent validates the intent, maps the evaluated engine limits,

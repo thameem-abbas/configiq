@@ -50,6 +50,17 @@ function button(label: string) {
   if (!found) throw new Error(`Missing button: ${label}`);
   return found;
 }
+function projectOptions() {
+  return Array.from((document.getElementById('rhoai-project') as HTMLSelectElement).options)
+    .map(option => option.value)
+    .filter(Boolean);
+}
+function projectCalls() {
+  return adapter.request.mock.calls.filter(([operation]) => operation.action === 'projects');
+}
+async function renderButton(rendered = engine) {
+  await act(async () => root.render(<RhoaiDeployButton engine={rendered} disabledReason={null} />));
+}
 async function click(label: string) { await act(async () => button(label).click()); }
 async function input(id: string, value: string) {
   await act(async () => {
@@ -59,9 +70,9 @@ async function input(id: string, value: string) {
   });
 }
 async function open(rendered = engine) {
-  await act(async () => root.render(<RhoaiDeployButton engine={rendered} disabledReason={null} />));
+  await renderButton(rendered);
   await click('Deploy to OpenShift AI');
-  await click('Load permitted projects');
+  await act(async () => {});
   await act(async () => {
     const select = document.getElementById('rhoai-project') as HTMLSelectElement;
     select.value = 'models'; select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -73,9 +84,81 @@ async function open(rendered = engine) {
 }
 it('keeps the real deployment button absent in standalone mode', async () => {
   adapter.canDeploy = false;
-  await act(async () => root.render(<RhoaiDeployButton engine={engine} disabledReason={null} />));
+  await renderButton();
   expect(host.textContent).toBe('');
   expect(adapter.request).not.toHaveBeenCalled();
+});
+it('loads permitted projects automatically on open and again on reopen', async () => {
+  await renderButton();
+  await click('Deploy to OpenShift AI');
+  await act(async () => {});
+  expect(projectCalls()).toHaveLength(1);
+  expect(adapter.request).toHaveBeenCalledWith({ action: 'projects' });
+  expect(projectOptions()).toEqual(['models']);
+  expect(Array.from(document.body.querySelectorAll('button'))
+    .some(el => el.textContent === 'Load permitted projects')).toBe(false);
+  await click('Close');
+  await click('Deploy to OpenShift AI');
+  await act(async () => {});
+  expect(projectCalls()).toHaveLength(2);
+  expect(projectOptions()).toEqual(['models']);
+});
+it('shows loading state and disables project selection until permitted projects resolve', async () => {
+  let resolveProjects!: (value: { projects: string[] }) => void;
+  adapter.request.mockImplementation(operation => {
+    if (operation.action === 'projects') {
+      return new Promise(resolve => { resolveProjects = resolve; });
+    }
+    return Promise.resolve({});
+  });
+  await renderButton();
+  await click('Deploy to OpenShift AI');
+  await act(async () => {});
+  expect(document.body.textContent).toContain('Loading permitted projects.');
+  const select = document.getElementById('rhoai-project') as HTMLSelectElement;
+  expect(select.disabled).toBe(true);
+  expect(projectOptions()).toEqual([]);
+  await act(async () => { resolveProjects({ projects: ['models'] }); });
+  expect(document.body.textContent).not.toContain('Loading permitted projects.');
+  expect(select.disabled).toBe(false);
+  expect(projectOptions()).toEqual(['models']);
+});
+it('requests permitted projects once when the dialog mounts under StrictMode', async () => {
+  await act(async () => root.render(<React.StrictMode>
+    <RhoaiDeployButton engine={engine} disabledReason={null} />
+  </React.StrictMode>));
+  await click('Deploy to OpenShift AI');
+  await act(async () => {});
+  expect(projectCalls()).toHaveLength(1);
+  expect(projectOptions()).toEqual(['models']);
+});
+it('shows a readable error when permitted projects cannot be loaded', async () => {
+  adapter.request.mockImplementation(async operation => {
+    if (operation.action === 'projects') throw new Error('Dashboard adapter is unavailable.');
+    return {};
+  });
+  await renderButton();
+  await click('Deploy to OpenShift AI');
+  await act(async () => {});
+  expect(projectCalls()).toHaveLength(1);
+  expect(document.body.textContent).toContain('Could not load permitted projects.');
+  expect(document.body.textContent).toContain('Dashboard adapter is unavailable.');
+  expect(document.body.textContent).not.toContain('Loading permitted projects.');
+  expect(projectOptions()).toEqual([]);
+});
+it('explains when no project permits deployment', async () => {
+  adapter.request.mockImplementation(async operation => {
+    if (operation.action === 'projects') return { projects: [] };
+    return {};
+  });
+  await renderButton();
+  await click('Deploy to OpenShift AI');
+  await act(async () => {});
+  expect(projectCalls()).toHaveLength(1);
+  expect(document.body.textContent)
+    .toContain('No projects currently permit deployment creation and status access.');
+  expect(document.body.textContent).not.toContain('Loading permitted projects.');
+  expect(projectOptions()).toEqual([]);
 });
 it('requires review and acknowledgement before submit, then retrieves status', async () => {
   await open();
