@@ -199,9 +199,10 @@ repository root, with `-f integrations/rhoai-plugin/Containerfile`.
 **Status: discussion proposal, not an agreed implementation requirement.**
 Defer changes to image defaulting and version-matching behavior until the team
 reaches consensus. The current explicit-image implementation remains in place.
-Tags are now accepted in the local implementation alongside digest references,
-per user request. They are forwarded unchanged, not resolved or version-matched.
-This tag-support change has not yet been deployed to Janus.
+Tags are accepted alongside digest references, per user request. They are
+forwarded unchanged, not resolved or version-matched. The 2026-12-04 images
+predate tag acceptance; see the 2026-12-09 deployment record below for a build
+that includes it.
 
 Leaving the image empty could deploy a different vLLM version from the one used
 to evaluate the recipe. The team needs to decide whether the cluster runtime or
@@ -384,7 +385,7 @@ succeeded.
 Cleanup used the verified UID: a normal `oc delete` of the
 LLMInferenceService completed, the generated Deployment and Service were gone,
 and `oc wait --for=delete` for the replacement pod succeeded. The private API,
-web and plugin remain running.
+web and plugin remained running at the time of this record.
 
 This is a completed smoke lifecycle, not proof of performance accuracy or of
 all serving modes. The runtime-versus-evaluated vLLM version policy remains
@@ -392,6 +393,21 @@ pending. The UI's 10-minute default startup failure is distinct from the
 successful runtime after the manual, user-authorized 40-minute override. No
 cluster-action record was made (the user declined); this is integration
 verification documentation only.
+
+### 2026-12-09 deployment record
+
+A later API, web and plugin build from commit
+`ef24279286c9727eb1d2c6cdd8627b8ae3ed3da5` was deployed. That build carries a
+model's architecture facts with the evaluated answer as `include=model_info`;
+the standalone `/deploy/model-facts` route is gone. In the subsequent review
+dry run, `Qwen/Qwen3-32B` sized at 2 GPUs, 1 replica, TP2/ETP1/EP1, and the
+dashboard `dryRun=All&fieldValidation=Strict` request returned HTTP 200. No
+create was attempted. The plugin includes tag acceptance; tag references are
+forwarded unchanged and not resolved or version-matched.
+
+This is a dated deployment and verification record, not a claim that the
+cluster is currently running this build. Live cluster state was not rechecked
+for this document.
 
 The December 4 digests above remain the rollback baseline for the web and
 plugin. Deployment and rollback commands are in

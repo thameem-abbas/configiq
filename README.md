@@ -2,6 +2,12 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/redhat-performance/configiq)
 
+> **Experimental fork.** This fork carries an RHOAI dashboard integration on
+> [`feat/rhoai-mode`](https://github.com/thameem-abbas/configiq/tree/feat/rhoai-mode).
+> It is not an officially supported Red Hat product and makes no support or
+> delivery commitment. Website, API, and support statements below describe the
+> upstream project unless a section says otherwise.
+
 LLM inference sizing, GPU comparison, and cost modeling for engineers and infrastructure teams.
 
 ## Live
@@ -10,6 +16,25 @@ LLM inference sizing, GPU comparison, and cost modeling for engineers and infras
 - [configiq.dev](https://configiq.dev) (latest commit)
 
 Built with Next.js + PatternFly, powered by the [AISimulators REST API](https://aisimulators.configiq.dev/docs) for multi-simulator sizing and estimation.
+
+## RHOAI integration (experimental)
+
+The current integration branch is
+[`feat/rhoai-mode`](https://github.com/thameem-abbas/configiq/tree/feat/rhoai-mode);
+the dashboard plugin adapter is in
+[`integrations/rhoai-plugin`](integrations/rhoai-plugin). The integration
+currently maps only aggregated, single-node vLLM replicas using public Hugging
+Face models. Disaggregated, multi-node, and arbitrary runtime configurations
+are not implemented. The cluster runtime image and version are explicit review
+assumptions, not automatically matched to the version used for sizing, and a sizing result
+does not guarantee inference performance. See
+[RHOAI integration mode](docs/rhoai-integration.md) for the full contract and
+known limits.
+
+Packaging or distributing a disconnected image bundle requires a stakeholder
+review of component notices and distribution terms, with agreement from Nathan
+Scott and product management. That review is a prerequisite; this README does
+not claim licensing is cleared or set distribution terms.
 
 ## Documentation
 

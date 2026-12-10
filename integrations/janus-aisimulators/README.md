@@ -9,7 +9,11 @@ services remain external.
 `aisimulators.yaml` contains the minimal Deployment and ClusterIP Service. It
 creates no Route, Ingress, ServiceAccount, Secret, RBAC, or GPU request.
 
-## Current state (2026-12-07)
+## Deployment record (2026-12-07)
+
+This section records the 2026-12-07 build and rollout. It is dated evidence,
+not a statement of current cluster state. A later build is recorded under
+[2026-12-09](#deployment-record-2026-12-09).
 
 The parent built and pushed all three images to
 `quay.io/rh-ee-thibrahi/rhoai-community-plugin-configiq`:
@@ -20,12 +24,10 @@ The parent built and pushed all three images to
 | Web, 2026-12-06 build | `sha256:f17d2dda4d2b88b0c8b7914b09d9c570f2b1cc10ecdf4fd7da70173d46a630dd` |
 | Plugin, 2026-12-06 build | `sha256:e9f65323f841521be0cd41e15c41adb79104688f1ad62c5470cb2284b7202f2b` |
 
-Facts-include pending rollout: current source carries a model's architecture
-facts with the evaluated answer as `include=model_info`; there is no separate
-facts route. The digest and tag above, and the running Deployment, still expose
-the historical `/deploy/model-facts` endpoint and no `model_info` section.
-Rebuild and roll out the API and web together; the old and new contracts do not
-overlap.
+The images in that table expose the historical `/deploy/model-facts` endpoint
+and no `model_info` section. That contract was later replaced by
+`include=model_info` on the evaluated answer; the API and web must be rolled
+out together because the old and new contracts do not overlap.
 
 The API image is the temporary overlay described below, built on the published
 `ghcr.io/redhat-performance/aisimulators` 0.5.2 digest
@@ -83,7 +85,7 @@ port 8000 succeeded.
 Cleanup used the verified UID: a normal `oc delete` of the LLMInferenceService
 completed, the generated Deployment and Service were gone, and
 `oc wait --for=delete` for the replacement pod succeeded. The private API, web
-and plugin remain running.
+and plugin remained running at the time of this record.
 
 This is a completed smoke lifecycle, not proof of performance accuracy or of
 all serving modes. The runtime-versus-evaluated vLLM version policy remains
@@ -91,6 +93,23 @@ pending. The UI's 10-minute default startup failure is distinct from the
 successful runtime after the manual, user-authorized 40-minute override. No
 cluster-action record was made (the user declined); this is integration
 verification documentation only.
+
+## Deployment record (2026-12-09)
+
+A later API, web and plugin build from commit
+`ef24279286c9727eb1d2c6cdd8627b8ae3ed3da5` was deployed. That build carries a
+model's architecture facts with the evaluated answer as `include=model_info`;
+the standalone `/deploy/model-facts` route is gone. In the subsequent review
+dry run, `Qwen/Qwen3-32B` sized at 2 GPUs, 1 replica, TP2/ETP1/EP1, and the
+dashboard `dryRun=All&fieldValidation=Strict` request returned HTTP 200. No
+create was attempted. The plugin source at this commit also includes tag
+acceptance; tag references are forwarded unchanged and not resolved or
+version-matched.
+
+This is a dated deployment and verification record, not a claim that the
+cluster is currently running this build. Live cluster state was not rechecked
+for this document. The 2026-12-07 section above remains the build and rollout
+evidence for the 2026-12-06 images.
 
 ## Build
 
@@ -120,7 +139,11 @@ from that base. They currently have no diff from
 `a2e71cc8f36243add966f73daacff64f1cc2c1cf`. If any of them changes, the full
 build is required.
 
-## Runtime shape
+## Manifest runtime shape (2026-12-06 overlay)
+
+This section describes the manifest in this repository, which still pins the
+2026-12-06 overlay. It is a historical deployment definition; the 2026-12-09
+build is recorded above. Do not read this manifest as current cluster state.
 
 - Image: `quay.io/rh-ee-thibrahi/rhoai-community-plugin-configiq@sha256:57aeda948fbb6b686cb9d33421d56428fbaf74b6b4d53ddb801391bf4aa47270`
   (`api-rhoai-20261206-model-facts`), the overlay built above. The manifest pins
