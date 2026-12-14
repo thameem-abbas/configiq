@@ -13,6 +13,10 @@ planning changes remain local drafts.
 
 ## Draft acceptance criteria
 
+**First-release network scope:** IB plus wide-EP over RoCE with admin/user-specified NICs, NADs and resource requests. P/D is also a candidate where all GPUs and participating NICs required by the chosen layout can be allocated and exposed to the appropriate prefill/decode pods. A2/B1/D2 must verify supported shapes, joint resource feasibility, full required NIC exposure on every participating pod, and runtime transport behavior—including P/D KV transfer separately from collectives. No dependency on automated RHAII affinity mapping; candidate scope is not release qualification.
+
+**Future/stretch only:** [RHAII NIC–GPU mapping and admin approval](rhoai-multi-node-fabric.md#futurestretch-administrator-reviewed-nicgpu-mappings). Tool-generated per-node mappings in the plugin namespace, sysadmin approval of exact revisions and ConfigIQ consumption; not committed to RHOAI 3.7 or a dependency for C1/current single-node aggregate delivery.
+
 - [ ] **U1 · Review warning grouping:** organize warnings on the deployment-review screen into clearly labeled Model, Hardware, and ConfigIQ / Backend groups. Validate against [`rhoai-create-review.png`](screenshots/janus/rhoai-create-review.png).
 
 - [ ] **U1 · Theme consistency:** establish ConfigIQ's light/dark capabilities and make the embedded UI follow RHOAI's active theme and live switches. Investigate host-theme propagation through the validated iframe bridge; check charts, dialogs and contrast in both modes, with standalone fallback.

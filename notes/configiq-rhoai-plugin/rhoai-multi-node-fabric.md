@@ -1,8 +1,23 @@
 # Multi-node fabric evidence
 
+## First-release networking direction
+
+**IB plus RoCE for wide-EP**, with the sysadmin/user explicitly specifying the participating NICs/NADs and resource requests. Each participating pod receives its full required NIC set; applications handle path selection. For multi-pod shapes, apply and verify the attachments on every participating pod rather than assuming wide-EP implies a single pod. Runtime/topology support and transport behavior require qualification. Automated RHAII affinity mapping below remains future/stretch; P/D is also a candidate when all GPUs and participating NICs required by the chosen layout can be allocated and exposed to the appropriate prefill/decode pods, with joint resource feasibility and P/D KV-transfer qualification separate from collective success and distinct per-role allocation.
+
 **Optional, under review.** Check the reviewed layout: does **one replica** span nodes? Several single-node replicas on different nodes need no fabric lookup. Neither integration is required for installation, inventory or single-node sizing.
 
 Offline AISim recommended one TP16 replica for Llama 3.1 405B on eight GPUs/node: at least two nodes, but no selected pair or fabric proof. The investigated BLIS path lacked equivalent evidence. This does not enable multi-node inference, P/D or wide-EP deployment; those support decisions remain open.
+
+## Future/stretch: administrator-reviewed NIC–GPU mappings
+
+**Not committed to RHOAI 3.7 and not a dependency for C1 or the current single-node aggregate milestone.**
+
+- **Deliverable:** extend RHAII's existing topology discovery to generate per-node NIC–GPU affinity and physical-port → NAD/resource-pool mappings. Store detailed mappings in ConfigMaps in the ConfigIQ plugin namespace; use node labels for approved fabric membership and revision. Bind records to Node UIDs.
+- **Ownership:** RHAII generates candidates; the sysadmin reviews and approves the exact revision. ConfigIQ consumes only approved, current mappings. Changed mappings require renewed approval.
+- **Existing setup to describe and verify:** eight VFs per participating NIC, with each pod receiving one VF from every participating NIC. Applications select paths; exact scheduler-enforced GPU–NIC pairing is not required. Resource/NAD names remain site-specific.
+- **Acceptance:** verify complete usable NIC exposure per participating container, per-NIC capacity including rollout demand, matching runtime-class evidence for prefill/decode where applicable, and rejection of stale, unapproved or mismatched mappings. Respect the existing resource writer (explicit requests or admission injection).
+- **Out of scope:** VF/network provisioning redesign, automatic connectivity discovery, RoCE qualification, DRA implementation and automatic approval. Cross-node connectivity is administrator-attested; runtime support and release qualification remain separate.
+- **Before implementation:** agree the authoritative admin mapping inputs, validation execution mechanism and refresh/revocation owner. Supporting this mapping does not itself approve multi-node or P/D deployment for a release.
 
 ## Evidence and limits
 
