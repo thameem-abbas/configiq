@@ -1,0 +1,24 @@
+# Multi-node fabric evidence
+
+**Optional, under review.** Check the reviewed layout: does **one replica** span nodes? Several single-node replicas on different nodes need no fabric lookup. Neither integration is required for installation, inventory or single-node sizing.
+
+Offline AISim recommended one TP16 replica for Llama 3.1 405B on eight GPUs/node: at least two nodes, but no selected pair or fabric proof. The investigated BLIS path lacked equivalent evidence. This does not enable multi-node inference, P/D or wide-EP deployment; those support decisions remain open.
+
+## Evidence and limits
+
+| Source | What to verify |
+|---|---|
+| [Topograph v1.3.0](https://github.com/NVIDIA/topograph/blob/v1.3.0/docs/reference/nic-topology.md) | Match [NodeNICTopology](https://github.com/NVIDIA/topograph/blob/v1.3.0/charts/topograph/crds/nodenictopologies.yaml) `spec.nodeRef.uid` to current Node UID. `status.nics` gives PCIe locality, best paths and tied GPUs. Check `status.sources.lldp` and `status.sources.pciTopology` freshness separately. Missing neighbors leave switch attachment unknown. |
+| Local links | Port state/rate and structural locality do not prove throughput, GPUDirect readiness or reachability. Do not derive rack placement or scheduling decisions. |
+| [RHAII merged report](https://github.com/opendatahub-io/rhaii-cluster-validation/blob/76d83b75f5e7c13c0a74e2979011cba9df4c0a13/pkg/report/report.go) | A private ConfigMap may hold directed edges keyed by source/destination Node UIDs and transport. Match each endpoint's NIC PCI address and GPU UUID or GPU PCI address, not names/ordinals. Record host vs GPU buffer, benchmark, average bandwidth, policy threshold, units, measurement time and allowed age. |
+| Interpretation | `READY` can include old results. Require a fresh matching measurement for each direction; A→B says nothing about B→A. Missing, mismatched, incomplete or stale evidence leaves that path unvalidated. Separate assumptions from measurements. Recheck required edges against actual placement; no workload performance guarantee. |
+
+### ACS/IOMMU
+
+At `76d83b7`, no explicit check or rationale for omission was found. A fresh matching GPU-buffer [RDMA average-bandwidth test](https://github.com/opendatahub-io/rhaii-cluster-validation/blob/76d83b75f5e7c13c0a74e2979011cba9df4c0a13/pkg/checks/rdma/rdmabw_job.go) meeting the Gbps threshold satisfies the proposed path check. It does not establish ACS/IOMMU settings. Inspect them only to diagnose failures or regressions; neither is a required field or gate.
+
+## Permissions and acceptance
+
+- Admin opt-in only. Grant only the inventory controller `get/list/watch` on NodeNICTopology in the approved producer namespace. Review producer SCC separately: host LLDP socket, read-only host sysfs and UID 0 VPD init with capabilities dropped. The reader needs none of these.
+- RHAII is separately administered outside the base chart and can operate without Topograph. Active probes require explicit approval; importing reports never starts probes. Keep raw IDs, MACs, switch/chassis/port data and pair reports private. Expose only [caller-authorized summaries](rhoai-control-api-design.md#inventory-authorization).
+- Replay saved records without writes: fresh matches show locality and measured A→B only. Replace a same-name Node's UID, NIC or GPU, or expire the probe: no current pair match. Omit topology or deny access: preserve baseline and independently valid evidence. Verify independent replicas skip lookup.
