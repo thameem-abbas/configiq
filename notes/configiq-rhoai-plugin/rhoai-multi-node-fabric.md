@@ -6,7 +6,7 @@
 
 **Optional, under review.** Check the reviewed layout: does **one replica** span nodes? Several single-node replicas on different nodes need no fabric lookup. Neither integration is required for installation, inventory or single-node sizing.
 
-Offline AISim recommended one TP16 replica for Llama 3.1 405B on eight GPUs/node: at least two nodes, but no selected pair or fabric proof. The investigated BLIS path lacked equivalent evidence. This does not enable multi-node inference, P/D or wide-EP deployment; those support decisions remain open.
+Offline AISim recommended one TP16 replica for Llama 3.1 405B on eight GPUs/node: at least two nodes, but no selected pair or fabric proof. The investigated BLIS path lacked equivalent evidence. This evidence alone does not constitute release qualification for multi-node inference, P/D or wide-EP deployment; those remain subject to the first-release direction and qualification above.
 
 ## Future/stretch: administrator-reviewed NIC–GPU mappings
 

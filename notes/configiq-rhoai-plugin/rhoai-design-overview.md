@@ -72,7 +72,7 @@ The two solid sizing routes show baseline versus Janus configuration—not simul
   (`include=model_info`). The web gateway points at its ClusterIP. Costing stays
   external. Both are service dependencies; neither receives dashboard or
   cluster credentials.
-- Only aggregated, single-node vLLM deployments are supported.
+- Prototype: only aggregated, single-node vLLM deployments are supported; first-release direction adds IB plus RoCE for wide-EP with manual NIC/NAD/resource mapping (full required NIC set per pod, application path selection) and conditional P/D candidacy when all required GPUs/NICs are allocatable per role, with joint feasibility and KV-transfer qualification separate and distinct per-role allocation pending; automated RHAII affinity remains future/stretch.
 
 The facts travel with the sizing result, so there is no second model lookup.
 The 2026-12-06 Janus images still expose the removed `/deploy/model-facts`
