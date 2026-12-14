@@ -1,0 +1,20 @@
+{
+  "name": "edge-blis-sglang-pd-prefill-pp2",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "blis",
+    "backend": "sglang",
+    "model_path": "Qwen/Qwen3-14B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "mode": "disagg",
+    "prefill_pp_size": 2,
+    "fabric": "roce-200g"
+  },
+  "status": 502,
+  "body": {
+    "detail": "BLIS exited with status 1: time=\"2026-12-14T18:32:55Z\" level=fatal msg=\"scenario \\\"configiq-qwen3-14b-2dc64a2d9a01.yaml\\\": configiq-qwen3-14b-2dc64a2d9a01.yaml: pool 0: pool parallelism beyond tensor and data (pp, dcp, pcp) is not lowered (inference-sim/inference-sim#2344)\""
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "name": "edge-aisim-tensorrt-llm-moe-dtp",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "aisim",
+    "backend": "tensorrt-llm",
+    "model_path": "Qwen/Qwen3-30B-A3B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "tp_size": 1,
+    "attention_dp_size": 2,
+    "moe_tp_size": 2,
+    "moe_ep_size": 1
+  },
+  "status": 200,
+  "body": {
+    "ttft": 17.039409,
+    "tpot": 6.491257428571428,
+    "ttft_p50": 17.039409,
+    "tpot_p50": 6.491257428571428,
+    "request_latency_p50": 62.478210999999995,
+    "request_latency": 62.478210999999995,
+    "tokens_per_second": 128.04463943437818,
+    "tokens_per_second_per_gpu": 64.02231971718909,
+    "tokens_per_second_per_user": 154.0533573046226,
+    "memory": null,
+    "concurrency": 1,
+    "tp": 1,
+    "pp": 1,
+    "dp": 2,
+    "moe_tp": 2,
+    "moe_ep": 1,
+    "system": "h100_sxm",
+    "backend": "tensorrt-llm",
+    "backend_version": "1.4.0rc2",
+    "gemm": null,
+    "kvcache": null,
+    "power_w": null,
+    "serving_config": {
+      "backend": "tensorrt-llm",
+      "tensor_parallel_size": 1,
+      "max_model_len": 136,
+      "max_model_len_policy": null,
+      "max_num_seqs": 1,
+      "max_num_batched_tokens": null,
+      "gpu_memory_utilization": 0.9,
+      "enable_chunked_prefill": false,
+      "enable_prefix_caching": false,
+      "quantization": "auto",
+      "memory_fraction": 0.9,
+      "memory_fraction_kind": "of_free",
+      "runtime_memory_field": "free_gpu_memory_fraction"
+    },
+    "memory_breakdown": null,
+    "engine": {
+      "model": "Qwen/Qwen3-30B-A3B",
+      "backend": "trtllm",
+      "backend_version": "1.4.0rc2",
+      "mode": "agg",
+      "agg": {
+        "replicas": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "tensor_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "pipeline_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "data_parallel_size": {
+          "value": 2,
+          "source": "evaluated"
+        },
+        "context_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "decode_context_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "moe_tensor_parallel_size": {
+          "value": 2,
+          "source": "evaluated"
+        },
+        "moe_expert_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "max_model_len": {
+          "value": 136,
+          "source": "evaluated"
+        },
+        "max_num_seqs": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "max_num_batched_tokens": {
+          "value": 8192,
+          "source": "evaluated"
+        },
+        "block_size": {
+          "value": 32,
+          "source": "evaluated"
+        },
+        "gpu_memory_utilization": {
+          "value": 0.9,
+          "source": "evaluated"
+        },
+        "enable_prefix_caching": {
+          "value": true,
+          "source": "evaluated"
+        },
+        "enable_chunked_prefill": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "kv_cache_dtype": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "quantization": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "extra_args": [],
+        "env": {}
+      },
+      "prefill": null,
+      "decode": null,
+      "router": null
+    },
+    "memory_pools": [],
+    "mode": "agg",
+    "prefill_config": null,
+    "decode_config": null,
+    "simulator": "aisim",
+    "provenance": {
+      "simulator": "aisim",
+      "simulator_version": null,
+      "requested_model": "Qwen/Qwen3-30B-A3B",
+      "resolved_model": null,
+      "model_source": null,
+      "system": "h100_sxm",
+      "hardware": null,
+      "model_config_relation": null,
+      "engine_version": "1.4.0rc2"
+    },
+    "memory_unavailable_reason": null,
+    "warnings": [],
+    "debug": {
+      "endpoint": "/predict",
+      "simulator": "aisim",
+      "execution": "in_process",
+      "created_at": 1797273162.4729939,
+      "versions": {
+        "aisim": "v0.15.0",
+        "aisimulate_commit": "4116ef39",
+        "blis": "v0.22.0",
+        "blis_commit": "3e95d7f80876d332f933ba42283cbcecd4d77fd3"
+      },
+      "selection": null,
+      "notes": [],
+      "invocations": [
+        {
+          "id": "prediction",
+          "label": "Prediction",
+          "command": "aisimulate predict -c prediction.yaml --format json",
+          "execution": "in_process",
+          "group": null,
+          "candidate_id": null,
+          "notes": [
+            "Equivalent CLI invocation: the service calls the aisimulate Python API directly, so this command repeats the same work rather than the same process."
+          ],
+          "files": [
+            {
+              "path": "prediction.yaml",
+              "contents": "traffic:\n  source:\n    type: synthetic\n    input_tokens: 128\n    output_tokens: 8\n    images: null\n    cached_prefix_tokens: 0\n  stop:\n    requests: 1\n    requests_per_load_unit: null\n    sessions: null\n    sessions_per_load_unit: null\n    max_virtual_time_seconds: null\n  load:\n    type: concurrency\n    concurrency: 1\n    requests_per_second: null\n    sessions_per_second: null\n    seed: null\n    speedup: null\n    agentic_lanes: null\n    agentic_snapshot: null\n    agentic_warmup: false\n    agentic_profile: null\nengine:\n  nextn: 0\n  nextn_accepted: null\n  enable_chunked_prefill: null\n  enable_eplb: false\n  wideep_num_slots: null\n  moe_backend: null\n  moe_kernel_source: null\n  attention_backend: null\n  gemm_quant_mode: null\n  moe_quant_mode: null\n  kvcache_quant_mode: null\n  fmha_quant_mode: null\n  comm_quant_mode: null\n  database_mode: HYBRID\n  transfer_policy: null\n  systems_paths: null\n  estimation_mode: auto\n  fallback_policy: deny\n  estimator_config: {}\n  mode: aggregated\n  model: Qwen/Qwen3-30B-A3B\n  fpm_profile: null\n  hardware: h100_sxm\n  backend: trtllm\n  backend_version: 1.4.0rc2\n  decoder_replay: false\n  enable_shared_layer: null\n  strict_provenance: null\n  context_length: 136\n  speculation: null\n  workers:\n    encoder: null\n    aggregated:\n      type: monolithic\n      hardware: null\n      context_length: null\n      parallelism:\n        replicas: 1\n        tensor: 1\n        pipeline: 1\n        attention_data: 2\n        moe_tensor: 2\n        moe_expert: 1\n        prefill_context: null\n        decode_context: null\n      scheduler:\n        max_batched_tokens: 8192\n        max_sequences: 1\n        scheduler_select_time_ms: 0.0\n        prefill_schedule_interval: 1\n        prefill_decode_interval: 0\n        async_scheduling: null\n        load_balance_method: round_robin\n        launch: null\n      kv_cache:\n        block_size: null\n        prefix_match_unit: null\n        prefix_caching: true\n        decode_radix_cache: false\n        swa_prefix_tails: auto\n        bytes_per_token: auto\n        capacity:\n          type: default\n          memory_fraction: null\n          blocks: null\n          bytes: null\n          cuda_graph_reserved_bytes: 0\n        host_offload: null\n        hicache: null\n        g3_offload: null\n        kvcr: null\n        state_cache: null\n      timing:\n        gemm_quant_mode: null\n        moe_quant_mode: null\n        fmha_quant_mode: null\n        kvcache_quant_mode: null\n        comm_quant_mode: null\n        attention_backend: null\n        type: default\n        fpm_parquet_path: null\n        estimation_mode: null\n        fallback_policy: null\n        estimator_config: null\n        systems_paths: null\n        database_mode: null\n        transfer_policy: null\n        prefill_ms: null\n        decode_ms: null\n      startup_seconds: 0.0\n      wait_power_w: null\n      frontend: null\n      host_profile: null\n      vision: null\n    prefill: null\n    decode: null\n  kv_transfer: null\n  tokenization: null\n  extra_cpu_overhead: null\n  detokenization: null\nevaluation:\n  sla: null\nexecution:\n  resources:\n    initialization_timeout_seconds: 60.0\n    shutdown_timeout_seconds: 5.0\n    memory_limit_gb: auto\n    cpu_limit: auto\n    reserve_memory_gb: 1.0\n    reserve_memory_fraction: 0.0\n    available_memory_fraction: 0.9\n"
+            }
+          ]
+        }
+      ],
+      "script": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n# aisim: v0.15.0\n# aisimulate_commit: 4116ef39\n# blis: v0.22.0\n# blis_commit: 3e95d7f80876d332f933ba42283cbcecd4d77fd3\n\n# Prediction\naisimulate predict -c prediction.yaml --format json\n"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "edge-aisim-tensorrt-llm-pd-prefill-pp2",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "aisim",
+    "backend": "tensorrt-llm",
+    "model_path": "Qwen/Qwen3-14B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "mode": "disagg",
+    "prefill_pp_size": 2
+  },
+  "status": 422,
+  "body": {
+    "detail": "engine replay does not support pipeline parallelism for prefill; use pipeline=1 (only an SGLang disaggregated prefill worker accepts pipeline > 1)"
+  }
+}

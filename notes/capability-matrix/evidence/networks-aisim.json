@@ -1,0 +1,11 @@
+{
+  "name": "networks-aisim",
+  "path": "/networks?simulator=aisim",
+  "request": null,
+  "status": 200,
+  "body": {
+    "simulator": "aisim",
+    "networks": [],
+    "default_network": null
+  }
+}

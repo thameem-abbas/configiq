@@ -1,0 +1,104 @@
+{
+  "vllm": [
+    {
+      "tp": 1,
+      "dp": 8,
+      "moe_tp": 1,
+      "moe_ep": 8,
+      "pp": 1,
+      "strategy": "dep"
+    },
+    {
+      "tp": 1,
+      "dp": 8,
+      "moe_tp": 8,
+      "moe_ep": 1,
+      "pp": 1,
+      "strategy": "dtp"
+    },
+    {
+      "tp": 8,
+      "dp": 1,
+      "moe_tp": 1,
+      "moe_ep": 8,
+      "pp": 1,
+      "strategy": "tep"
+    },
+    {
+      "tp": 8,
+      "dp": 1,
+      "moe_tp": 8,
+      "moe_ep": 1,
+      "pp": 1,
+      "strategy": "tp"
+    }
+  ],
+  "sglang": [
+    {
+      "tp": 1,
+      "dp": 8,
+      "moe_tp": 1,
+      "moe_ep": 8,
+      "pp": 1,
+      "strategy": "dep"
+    },
+    {
+      "tp": 1,
+      "dp": 8,
+      "moe_tp": 8,
+      "moe_ep": 1,
+      "pp": 1,
+      "strategy": "dtp"
+    },
+    {
+      "tp": 8,
+      "dp": 1,
+      "moe_tp": 1,
+      "moe_ep": 8,
+      "pp": 1,
+      "strategy": "tep"
+    },
+    {
+      "tp": 8,
+      "dp": 1,
+      "moe_tp": 8,
+      "moe_ep": 1,
+      "pp": 1,
+      "strategy": "tp"
+    }
+  ],
+  "trtllm": [
+    {
+      "tp": 1,
+      "dp": 8,
+      "moe_tp": 1,
+      "moe_ep": 8,
+      "pp": 1,
+      "strategy": "dep"
+    },
+    {
+      "tp": 1,
+      "dp": 8,
+      "moe_tp": 8,
+      "moe_ep": 1,
+      "pp": 1,
+      "strategy": "dtp"
+    },
+    {
+      "tp": 8,
+      "dp": 1,
+      "moe_tp": 1,
+      "moe_ep": 8,
+      "pp": 1,
+      "strategy": "tep"
+    },
+    {
+      "tp": 8,
+      "dp": 1,
+      "moe_tp": 8,
+      "moe_ep": 1,
+      "pp": 1,
+      "strategy": "tp"
+    }
+  ]
+}

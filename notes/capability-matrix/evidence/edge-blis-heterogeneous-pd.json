@@ -1,0 +1,20 @@
+{
+  "name": "edge-blis-heterogeneous-pd",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "blis",
+    "backend": "vllm",
+    "model_path": "Qwen/Qwen3-14B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "mode": "disagg",
+    "decode_system": "h200_sxm",
+    "fabric": "roce-200g"
+  },
+  "status": 422,
+  "body": {
+    "detail": "BLIS scenarios use one cluster hardware type; decode_system must match system"
+  }
+}

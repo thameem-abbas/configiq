@@ -1,0 +1,21 @@
+{
+  "name": "edge-blis-vllm-moe-dtp",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "blis",
+    "backend": "vllm",
+    "model_path": "Qwen/Qwen3-30B-A3B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "tp_size": 1,
+    "attention_dp_size": 2,
+    "moe_tp_size": 2,
+    "moe_ep_size": 1
+  },
+  "status": 422,
+  "body": {
+    "detail": "BLIS derives expert tensor parallelism from the pool TP size; it cannot represent moe_tp_size=2 with tp_size=1"
+  }
+}

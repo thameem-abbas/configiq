@@ -1,0 +1,66 @@
+{
+  "name": "deploy-targets",
+  "path": "/deploy/targets",
+  "request": null,
+  "status": 200,
+  "body": {
+    "targets": [
+      {
+        "id": "dynamo-dgd",
+        "name": "Dynamo DynamoGraphDeployment",
+        "description": "One DynamoGraphDeployment for the evaluated topology, ready for `kubectl apply` on a cluster running the Dynamo platform.",
+        "kind": "dynamo-dgd",
+        "modes": [
+          "agg",
+          "disagg"
+        ],
+        "backends": [
+          "vllm"
+        ],
+        "engine_versions": [
+          "0.24.0"
+        ],
+        "pins": {
+          "dynamo": "1.3.0",
+          "engine": "vllm 0.24.0",
+          "deployment_target": "dynamo-j2"
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "artifact_schema_version": "1",
+        "experimental": true,
+        "is_default": false
+      },
+      {
+        "id": "llm-d",
+        "name": "llm-d well-lit path",
+        "description": "An llm-d v1.0.0 model server (Kustomize overlay over the pinned guide base) plus the pinned router Helm release. Aggregated mode renders a Deployment; disaggregated mode renders a DisaggregatedSet.",
+        "kind": "llm-d",
+        "modes": [
+          "agg",
+          "disagg"
+        ],
+        "backends": [
+          "vllm"
+        ],
+        "engine_versions": [
+          "0.31.0"
+        ],
+        "pins": {
+          "llm-d": "v1.0.0 (378b42d18dabe0b9c4ced4e6f3670d93b52db08e)",
+          "engine": "vllm 0.31.0",
+          "deployment_target": "llm-d-kustomize",
+          "router_chart": "oci://ghcr.io/llm-d/charts/llm-d-router-standalone:v1.0.0",
+          "gateway_api": "v1.6.2",
+          "gateway_api_inference_extension": "v1.6.2",
+          "leader_worker_set": "1.0.0"
+        },
+        "available": true,
+        "unavailable_reason": null,
+        "artifact_schema_version": "1",
+        "experimental": true,
+        "is_default": true
+      }
+    ]
+  }
+}

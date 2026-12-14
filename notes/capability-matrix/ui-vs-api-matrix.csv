@@ -1,0 +1,12 @@
+Setting,Predict UI,REST API
+Simulator/backend/version,Global Settings selection,Request fields
+Aggregate TP and PP,Editable,Exposed; runtime may reject PP
+MoE EP and ETP,Editable for models the UI identifies as MoE,Exposed
+Attention DP,Not sent by Predict page,Exposed; adapter type can forward it
+"P/D TP, PP, workers, batch",Independently editable per pool,Exposed
+P/D EP / ETP independently per pool,Not forwarded by page's phase controls,Exposed via per-pool fields
+CP / DCP,No control,No input field
+Aggregate replica count,No dedicated control,No dedicated input field
+Node count / placement,No direct control,No direct input field
+Heterogeneous P/D systems,Not forwarded,"`decode_system` declared but ineffective for AISim, rejected for BLIS"
+Recommendation shape restrictions,"Workload/objective controls, not a TP/EP search-grid editor",Same limitation

@@ -1,0 +1,16 @@
+Configuration,Reachable through ConfigIQ prediction?,AISim vLLM,AISim SGLang,AISim TensorRT-LLM,BLIS vLLM,BLIS SGLang
+Aggregate TP=1 / TP=2,**Yes — all five combinations**,Yes,Yes,Yes,Yes,Yes
+Aggregate TP=16 on 8-GPU H100 nodes,"**Yes — AISim, all three backends**",Yes,Yes,Yes,**No: ConfigIQ single-node guard**,**No: ConfigIQ single-node guard**
+Aggregate PP=2,**Yes — BLIS vLLM only**,No: AISim replay,No: AISim replay,No: AISim replay,Yes,No: BLIS lowering
+"P/D prefill PP=2, decode PP=1",**Yes — AISim SGLang or BLIS vLLM**,No: AISim replay,**Yes**,No: AISim replay,**Yes**,No: BLIS lowering
+P/D decode PP=2,**No — none of the five combinations**,No: AISim replay,No: AISim replay,No: AISim replay,No: native NIXL consumer restriction,No: BLIS lowering
+"Aggregate attention DP=2, dense model","**Yes — AISim, all three backends; API-only**",Yes,Yes,Yes,No: BLIS allows DP placement only for MoE,No: BLIS SGLang DP attention not modeled
+P/D attention DP=2,"**Yes — AISim, all three backends; API-only**",Yes,Yes,Yes,No: **ConfigIQ requires DP=1**,No: ConfigIQ guard; native DP also unavailable
+P/D TP=16 per pool,**Yes — all five combinations**,Yes,Yes,Yes,"**Yes, two nodes per pool**","**Yes, two nodes per pool**"
+P/D 2 prefill + 3 decode replicas,**Yes — all five combinations**,Yes,Yes,Yes,Yes,Yes
+P/D 9 prefill + 9 decode replicas,**Yes — verified with both BLIS backends; AISim exposed but unverified at this count**,Structurally exposed; not separately probed,Same,Same,Yes: two nodes per pool at TP=1,Yes: two nodes per pool at TP=1
+Dedicated aggregate replica-count input,**No dedicated control — AISim vLLM replicas=3 reachable through undocumented `decode_num_workers` leak (§6)**,"Unexposed; undocumented `decode_num_workers` leak, §6",Same mapping,Same mapping,Unexposed,Unexposed
+User-selectable CP / DCP,**No — native support is not exposed**,Unexposed,Unexposed,Unexposed,Unexposed,Unexposed
+Different prefill/decode GPU types,**No — ignored by AISim adapter or rejected by BLIS adapter**,**Not effective: `decode_system` ignored**,Same mapping,Same mapping,Rejected: one cluster hardware type,Same
+"Separate P/D TP, PP, EP, ETP, batch and worker counts","**Conditional — per-pool fields are exposed, but only backend-valid combinations execute; per-pool EP/ETP are API-only**","Exposed, subject to replay limits",Same,Same,"Exposed, subject to derived EP/ETP and DP=1","Exposed, subject to native limits"
+Different attention DP per P/D pool,**No — independent per-pool DP is not exposed**,Unexposed: one shared field,Same,Same,DP fixed to 1,DP fixed to 1

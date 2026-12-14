@@ -1,0 +1,21 @@
+{
+  "name": "edge-blis-sglang-moe-dep",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "blis",
+    "backend": "sglang",
+    "model_path": "Qwen/Qwen3-30B-A3B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "tp_size": 1,
+    "attention_dp_size": 2,
+    "moe_tp_size": 1,
+    "moe_ep_size": 2
+  },
+  "status": 502,
+  "body": {
+    "detail": "BLIS exited with status 1: time=\"2026-12-14T18:33:03Z\" level=fatal msg=\"scenario \\\"configiq-qwen3-30b-a3b-42eddc9cfef0.yaml\\\": configiq-qwen3-30b-a3b-42eddc9cfef0.yaml: pool 0: expert parallel beside data parallel is not lowered (inference-sim/inference-sim#2344)\""
+  }
+}

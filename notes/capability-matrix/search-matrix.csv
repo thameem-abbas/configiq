@@ -1,0 +1,16 @@
+Search dimension,AISim through ConfigIQ,BLIS through ConfigIQ,Limiter owner
+Aggregate worker shapes,Dense TP; MoE TP/TEP/DEP/DTP,TP only,AISim SDK default preset; BLIS ConfigIQ candidate builder
+Default GPUs per worker,"1, 2, 4, 8, 16",Powers of two ≤ catalog GPUs/node,AISim SDK ladder; BLIS ConfigIQ grid
+PP search,Fixed at 1,Fixed at 1,Search-space restrictions; not proof of runtime PP absence
+Attention DP search,MoE shapes only; dense DP=1,Fixed at 1,Search-space restrictions
+EP / ETP search,Pure MoE patterns with width/backend/KV filters,EP disabled; no independent ETP search,SDK default preset versus ConfigIQ BLIS builder
+Aggregate replicas: latency/demand/Pareto,"Enumerated in SDK candidate space, sampled/evaluated under budget",One aggregate instance per TP candidate,ConfigIQ BLIS search
+Aggregate replicas: capacity,Adds whole-worker replicas to meet resident-sequence target,Same capacity arithmetic from BLIS's own per-replica KV report,ConfigIQ capacity implementation
+Aggregate replicas across nodes,GPU-budget enumeration; physical placement not selectable,Capacity objective only; not a multi-replica performance simulation,ConfigIQ BLIS search restriction
+Single worker spanning nodes,Default 16-GPU shapes can exceed eight-GPU node,Not searched,SDK default ladder / ConfigIQ BLIS node cap
+P/D worker widths/counts,Independent shapes and independent replica counts per pool,"Powers-of-two TP and workers, `TP × workers ≤ GPUs/node` for each pool",ConfigIQ BLIS grid
+P/D node count,No user-selected node budget; SDK hardware model and total GPU window,Exactly one node per pool,ConfigIQ
+Heterogeneous P/D hardware,Not forwarded/exposed by search,Not exposed; native scenario uses one cluster hardware type,Adapter and native contract
+User-pinned recommendation TP/PP/DP/EP/replicas,"Not exposed; always `preset=""default""`",Not exposed,ConfigIQ API
+User-pinned search GPU/node range,Not exposed,Not exposed,ConfigIQ service owns windows/ceiling
+Service candidate-GPU ceiling,Default 1024; AISim may grow effective ceiling to 2× fit floor,"Default 1024, additionally hardware-capped except capacity",ConfigIQ

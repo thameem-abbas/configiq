@@ -1,0 +1,306 @@
+{
+  "name": "backends-aisim",
+  "path": "/backends?simulator=aisim",
+  "request": null,
+  "status": 200,
+  "body": {
+    "simulator": "aisim",
+    "simulator_version": "v0.15.0",
+    "recommend_search": "windowed",
+    "decision_front": false,
+    "objectives": [
+      "min_gpus",
+      "throughput_demand",
+      "pareto",
+      "concurrency_capacity"
+    ],
+    "backends": [
+      {
+        "id": "sglang",
+        "aisimulate_id": "sglang",
+        "versions": [
+          "0.5.10",
+          "0.5.21",
+          "0.5.23"
+        ],
+        "default_version": "current",
+        "memory_fraction": 0.88,
+        "memory_fraction_kind": "of_total",
+        "runtime_field": "mem_fraction_static",
+        "systems": {
+          "a100_sxm": [
+            "0.5.10"
+          ],
+          "b200_sxm": [
+            "0.5.21",
+            "0.5.23"
+          ],
+          "b300_sxm": [
+            "0.5.21",
+            "0.5.23"
+          ],
+          "gb200": [
+            "0.5.21",
+            "0.5.23"
+          ],
+          "gb300": [
+            "0.5.21",
+            "0.5.23"
+          ],
+          "h100_sxm": [
+            "0.5.21",
+            "0.5.23"
+          ],
+          "h200_sxm": [
+            "0.5.21",
+            "0.5.23"
+          ],
+          "l40s": [
+            "0.5.21",
+            "0.5.23"
+          ],
+          "rtx_pro_6000_server": [
+            "0.5.21",
+            "0.5.23"
+          ]
+        },
+        "system_defaults": {
+          "a100_sxm": {
+            "version": "0.5.10",
+            "memory_fraction": 0.88
+          },
+          "b200_sxm": {
+            "version": "0.5.23",
+            "memory_fraction": 0.88
+          },
+          "b300_sxm": {
+            "version": "0.5.23",
+            "memory_fraction": 0.88
+          },
+          "gb200": {
+            "version": "0.5.23",
+            "memory_fraction": 0.88
+          },
+          "gb300": {
+            "version": "0.5.23",
+            "memory_fraction": 0.88
+          },
+          "h100_sxm": {
+            "version": "0.5.23",
+            "memory_fraction": 0.88
+          },
+          "h200_sxm": {
+            "version": "0.5.23",
+            "memory_fraction": 0.88
+          },
+          "l40s": {
+            "version": "0.5.23",
+            "memory_fraction": 0.88
+          },
+          "rtx_pro_6000_server": {
+            "version": "0.5.23",
+            "memory_fraction": 0.88
+          }
+        },
+        "disaggregation_requires_fabric": false,
+        "capacity_options": {
+          "disaggregated": true
+        }
+      },
+      {
+        "id": "tensorrt-llm",
+        "aisimulate_id": "trtllm",
+        "versions": [
+          "1.0.0",
+          "1.3.0rc29",
+          "1.4.0rc2"
+        ],
+        "default_version": "current",
+        "memory_fraction": 0.9,
+        "memory_fraction_kind": "of_free",
+        "runtime_field": "free_gpu_memory_fraction",
+        "systems": {
+          "a100_sxm": [
+            "1.0.0"
+          ],
+          "b200_sxm": [
+            "1.3.0rc29",
+            "1.4.0rc2"
+          ],
+          "b300_sxm": [
+            "1.3.0rc29",
+            "1.4.0rc2"
+          ],
+          "gb200": [
+            "1.3.0rc29",
+            "1.4.0rc2"
+          ],
+          "gb300": [
+            "1.3.0rc29",
+            "1.4.0rc2"
+          ],
+          "h100_sxm": [
+            "1.3.0rc29",
+            "1.4.0rc2"
+          ],
+          "h200_sxm": [
+            "1.3.0rc29",
+            "1.4.0rc2"
+          ],
+          "l40s": [
+            "1.3.0rc29",
+            "1.4.0rc2"
+          ],
+          "rtx_pro_6000_server": [
+            "1.3.0rc29",
+            "1.4.0rc2"
+          ]
+        },
+        "system_defaults": {
+          "a100_sxm": {
+            "version": "1.0.0",
+            "memory_fraction": 0.9
+          },
+          "b200_sxm": {
+            "version": "1.4.0rc2",
+            "memory_fraction": 0.9
+          },
+          "b300_sxm": {
+            "version": "1.4.0rc2",
+            "memory_fraction": 0.9
+          },
+          "gb200": {
+            "version": "1.4.0rc2",
+            "memory_fraction": 0.9
+          },
+          "gb300": {
+            "version": "1.4.0rc2",
+            "memory_fraction": 0.9
+          },
+          "h100_sxm": {
+            "version": "1.4.0rc2",
+            "memory_fraction": 0.9
+          },
+          "h200_sxm": {
+            "version": "1.4.0rc2",
+            "memory_fraction": 0.9
+          },
+          "l40s": {
+            "version": "1.4.0rc2",
+            "memory_fraction": 0.9
+          },
+          "rtx_pro_6000_server": {
+            "version": "1.4.0rc2",
+            "memory_fraction": 0.9
+          }
+        },
+        "disaggregation_requires_fabric": false,
+        "capacity_options": {
+          "disaggregated": true
+        }
+      },
+      {
+        "id": "vllm",
+        "aisimulate_id": "vllm",
+        "versions": [
+          "0.14.0",
+          "0.26.0",
+          "0.28.0",
+          "0.30.0",
+          "0.32.0"
+        ],
+        "default_version": "current",
+        "memory_fraction": 0.92,
+        "memory_fraction_kind": "of_total",
+        "runtime_field": "gpu_memory_utilization",
+        "systems": {
+          "a100_sxm": [
+            "0.14.0"
+          ],
+          "b200_sxm": [
+            "0.30.0",
+            "0.32.0"
+          ],
+          "b300_sxm": [
+            "0.30.0",
+            "0.32.0"
+          ],
+          "b60": [
+            "0.26.0",
+            "0.28.0"
+          ],
+          "gb200": [
+            "0.30.0",
+            "0.32.0"
+          ],
+          "gb300": [
+            "0.30.0",
+            "0.32.0"
+          ],
+          "h100_sxm": [
+            "0.30.0",
+            "0.32.0"
+          ],
+          "h200_sxm": [
+            "0.30.0",
+            "0.32.0"
+          ],
+          "l40s": [
+            "0.30.0",
+            "0.32.0"
+          ],
+          "rtx_pro_6000_server": [
+            "0.30.0",
+            "0.32.0"
+          ]
+        },
+        "system_defaults": {
+          "a100_sxm": {
+            "version": "0.14.0",
+            "memory_fraction": 0.9
+          },
+          "b200_sxm": {
+            "version": "0.32.0",
+            "memory_fraction": 0.92
+          },
+          "b300_sxm": {
+            "version": "0.32.0",
+            "memory_fraction": 0.92
+          },
+          "b60": {
+            "version": "0.28.0",
+            "memory_fraction": 0.92
+          },
+          "gb200": {
+            "version": "0.32.0",
+            "memory_fraction": 0.92
+          },
+          "gb300": {
+            "version": "0.32.0",
+            "memory_fraction": 0.92
+          },
+          "h100_sxm": {
+            "version": "0.32.0",
+            "memory_fraction": 0.92
+          },
+          "h200_sxm": {
+            "version": "0.32.0",
+            "memory_fraction": 0.92
+          },
+          "l40s": {
+            "version": "0.32.0",
+            "memory_fraction": 0.92
+          },
+          "rtx_pro_6000_server": {
+            "version": "0.32.0",
+            "memory_fraction": 0.92
+          }
+        },
+        "disaggregation_requires_fabric": false,
+        "capacity_options": {
+          "disaggregated": true
+        }
+      }
+    ]
+  }
+}

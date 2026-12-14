@@ -1,0 +1,288 @@
+{
+  "name": "edge-blis-vllm-pd-tp16",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "blis",
+    "backend": "vllm",
+    "model_path": "Qwen/Qwen3-14B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "mode": "disagg",
+    "prefill_tp_size": 16,
+    "decode_tp_size": 16,
+    "fabric": "roce-200g"
+  },
+  "status": 200,
+  "body": {
+    "ttft": 52.572,
+    "tpot": 3.198,
+    "ttft_p50": 52.572,
+    "tpot_p50": 3.198,
+    "request_latency_p50": 74.958,
+    "request_latency": 74.958,
+    "tokens_per_second": 106.72643346940954,
+    "tokens_per_second_per_gpu": 3.335201045919048,
+    "tokens_per_second_per_user": 106.72643346940954,
+    "memory": null,
+    "concurrency": 1,
+    "tp": null,
+    "pp": null,
+    "dp": null,
+    "moe_tp": null,
+    "moe_ep": null,
+    "system": "h100_sxm",
+    "backend": "vllm",
+    "backend_version": null,
+    "gemm": null,
+    "kvcache": null,
+    "power_w": null,
+    "serving_config": null,
+    "memory_breakdown": null,
+    "engine": {
+      "model": "Qwen/Qwen3-14B",
+      "backend": "vllm",
+      "backend_version": "0.31.0",
+      "mode": "disagg",
+      "agg": null,
+      "prefill": {
+        "replicas": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "tensor_parallel_size": {
+          "value": 16,
+          "source": "evaluated"
+        },
+        "pipeline_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "data_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "context_parallel_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "decode_context_parallel_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "moe_tensor_parallel_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "moe_expert_parallel_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "max_model_len": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "max_num_seqs": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "max_num_batched_tokens": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "block_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "gpu_memory_utilization": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "enable_prefix_caching": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "enable_chunked_prefill": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "kv_cache_dtype": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "quantization": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "extra_args": [],
+        "env": {}
+      },
+      "decode": {
+        "replicas": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "tensor_parallel_size": {
+          "value": 16,
+          "source": "evaluated"
+        },
+        "pipeline_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "data_parallel_size": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "context_parallel_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "decode_context_parallel_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "moe_tensor_parallel_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "moe_expert_parallel_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "max_model_len": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "max_num_seqs": {
+          "value": 1,
+          "source": "evaluated"
+        },
+        "max_num_batched_tokens": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "block_size": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "gpu_memory_utilization": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "enable_prefix_caching": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "enable_chunked_prefill": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "kv_cache_dtype": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "quantization": {
+          "value": null,
+          "source": "not-modeled"
+        },
+        "extra_args": [],
+        "env": {}
+      },
+      "router": null
+    },
+    "memory_pools": [],
+    "mode": "disagg",
+    "prefill_config": {
+      "tp": 16,
+      "pp": 1,
+      "dp": 1,
+      "cp": null,
+      "moe_tp": null,
+      "moe_ep": null,
+      "num_workers": 1,
+      "batch_size": 1,
+      "memory_gb": null,
+      "gemm": null,
+      "kvcache": null,
+      "fmha": null,
+      "moe": null,
+      "comm": null,
+      "backend_version": "0.31.0",
+      "memory_breakdown": null,
+      "memory_pool": null
+    },
+    "decode_config": {
+      "tp": 16,
+      "pp": 1,
+      "dp": 1,
+      "cp": null,
+      "moe_tp": null,
+      "moe_ep": null,
+      "num_workers": 1,
+      "batch_size": 1,
+      "memory_gb": null,
+      "gemm": null,
+      "kvcache": null,
+      "fmha": null,
+      "moe": null,
+      "comm": null,
+      "backend_version": "0.31.0",
+      "memory_breakdown": null,
+      "memory_pool": null
+    },
+    "simulator": "blis",
+    "provenance": {
+      "simulator": "blis",
+      "simulator_version": "v0.22.0",
+      "requested_model": "Qwen/Qwen3-14B",
+      "resolved_model": "qwen3-14b",
+      "model_source": "blis-catalog",
+      "system": "h100_sxm",
+      "hardware": "h100",
+      "model_config_relation": null,
+      "engine_version": "0.31.0"
+    },
+    "memory_unavailable_reason": null,
+    "warnings": [],
+    "debug": {
+      "endpoint": "/predict",
+      "simulator": "blis",
+      "execution": "subprocess",
+      "created_at": 1797273171.6235275,
+      "versions": {
+        "aisim": "v0.15.0",
+        "aisimulate_commit": "4116ef39",
+        "blis": "v0.22.0",
+        "blis_commit": "3e95d7f80876d332f933ba42283cbcecd4d77fd3"
+      },
+      "selection": null,
+      "notes": [],
+      "invocations": [
+        {
+          "id": "configiq-qwen3-14b-758a99a5eb95",
+          "label": "configiq-qwen3-14b-758a99a5eb95",
+          "command": "\"$BLIS_BINARY\" run --scenarios . --scenario configiq-qwen3-14b-758a99a5eb95.yaml --prompt-tokens 128 --prompt-tokens-min 128 --prompt-tokens-max 128 --prompt-tokens-stdev 0 --output-tokens 8 --output-tokens-min 8 --output-tokens-max 8 --output-tokens-stdev 0 --num-requests 1 --concurrency 1 --num-instances 2 --prefill-instances 1 --decode-instances 1",
+          "execution": "subprocess",
+          "group": null,
+          "candidate_id": null,
+          "notes": [
+            "Exact subprocess invocation: these are the scenario files ConfigIQ wrote and the command it ran."
+          ],
+          "files": [
+            {
+              "path": "configiq-qwen3-14b-758a99a5eb95.yaml",
+              "contents": "kind: Scenario\nname: configiq-qwen3-14b-758a99a5eb95\nengine:\n  kind: vllm\nmodel: qwen3-14b\ncoefficients:\n- cost-model-primitives\n- cost-model-collectives\n- cost-model-host-overheads\n- cost-model-attention\n- cost-model-recurrent\n- cost-model-memory\n- cost-model-fabric\n- cost-model-offload-tiers\ncluster:\n  hardware: h100\n  fabric: roce-200g\n  nodes: 4\n  gpus_per_node: 8\n---\nkind: Deployment\nname: configiq-qwen3-14b-758a99a5eb95\npools:\n- role: prefill\n  nodes: 2\n  parallel:\n    tp: 16\n    pp: 1\n    dp: 1\n    enable_expert_parallel: false\n  engine:\n    block_size: 64\n    max_num_batched_tokens: 8192\n    max_num_seqs: 1\n    max_model_len: 136\n    compilation_config:\n      cudagraph_mode: PIECEWISE\n- role: decode\n  nodes: 2\n  parallel:\n    tp: 16\n    pp: 1\n    dp: 1\n    enable_expert_parallel: false\n  engine:\n    block_size: 64\n    max_num_batched_tokens: 8192\n    max_num_seqs: 1\n    max_model_len: 136\n    compilation_config:\n      cudagraph_mode: PIECEWISE\npd_transfer:\n  connector: NixlConnector\nrouter:\n  endpoint_picker_config: router/guides/pd-disaggregation.yaml\n"
+            },
+            {
+              "path": "router/guides/pd-disaggregation.yaml",
+              "contents": "apiVersion: llm-d.ai/v1\nkind: EndpointPickerConfig\nplugins:\n- type: always-disagg-pd-decider\n- type: disagg-profile-handler\n  parameters:\n    deciders:\n      prefill: always-disagg-pd-decider\n- type: prefill-filter\n- type: decode-filter\n- type: approx-prefix-cache-producer\n  parameters:\n    # 5k-ISL gpt-oss-120b reference workload; a modest match window\n    # keeps EPP prefix-matching cheap.\n    maxPrefixTokensToMatch: 131072\n- type: inflight-load-producer\n- type: prefix-cache-affinity-filter\n  parameters:\n    # Measured with guides/recipes/router/calibration/calibrate.sh\n    # through the full P/D path on the reference fleet (gpt-oss-120b,\n    # 8x prefill TP=1 on H200, chunk 8192). Includes the NIXL KV\n    # transfer + sidecar hop, so it is the operational ceiling the\n    # gate acts on. Re-measure for other hardware/models.\n    peakPrefillThroughput: 33821\n- type: token-load-scorer\n- type: active-request-scorer\n- type: max-score-picker\nschedulingProfiles:\n# Prefill does the prompt pass: keep prefix groups on cache-warm pods\n# (affinity filter) and pick by queued prefill token load.\n- name: prefill\n  plugins:\n  - pluginRef: prefill-filter\n  - pluginRef: prefix-cache-affinity-filter\n  - pluginRef: token-load-scorer\n  - pluginRef: max-score-picker\n# Pure decode is bound by concurrent in-flight requests, not prefill\n# throughput: pick the least-busy endpoint.\n- name: decode\n  plugins:\n  - pluginRef: decode-filter\n  - pluginRef: active-request-scorer\n  - pluginRef: max-score-picker\n"
+            }
+          ]
+        }
+      ],
+      "script": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n: \"${BLIS_BINARY:?set BLIS_BINARY to the matching runtime path}\"\n# aisim: v0.15.0\n# aisimulate_commit: 4116ef39\n# blis: v0.22.0\n# blis_commit: 3e95d7f80876d332f933ba42283cbcecd4d77fd3\n\n# configiq-qwen3-14b-758a99a5eb95\n\"$BLIS_BINARY\" run --scenarios . --scenario configiq-qwen3-14b-758a99a5eb95.yaml --prompt-tokens 128 --prompt-tokens-min 128 --prompt-tokens-max 128 --prompt-tokens-stdev 0 --output-tokens 8 --output-tokens-min 8 --output-tokens-max 8 --output-tokens-stdev 0 --num-requests 1 --concurrency 1 --num-instances 2 --prefill-instances 1 --decode-instances 1\n"
+    }
+  }
+}

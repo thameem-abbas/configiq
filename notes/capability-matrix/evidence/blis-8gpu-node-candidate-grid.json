@@ -1,0 +1,938 @@
+[
+  {
+    "mode": "agg",
+    "total_gpus": 1,
+    "tp": 1,
+    "prefill_tp": null,
+    "prefill_workers": 1,
+    "decode_tp": null,
+    "decode_workers": 1
+  },
+  {
+    "mode": "agg",
+    "total_gpus": 2,
+    "tp": 2,
+    "prefill_tp": null,
+    "prefill_workers": 1,
+    "decode_tp": null,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 2,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 3,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 3,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 3,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 3,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "agg",
+    "total_gpus": 4,
+    "tp": 4,
+    "prefill_tp": null,
+    "prefill_workers": 1,
+    "decode_tp": null,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 4,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 4,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 4,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 4,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 5,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 5,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 5,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 5,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 5,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 5,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 6,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "agg",
+    "total_gpus": 8,
+    "tp": 8,
+    "prefill_tp": null,
+    "prefill_workers": 1,
+    "decode_tp": null,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 8,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 9,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 9,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 9,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 9,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 9,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 1,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 9,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 9,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 9,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 2,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 1,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 10,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 4,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 2,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 1,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 12,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 4,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 1,
+    "prefill_workers": 8,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 2,
+    "prefill_workers": 4,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 4,
+    "prefill_workers": 2,
+    "decode_tp": 8,
+    "decode_workers": 1
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 1,
+    "decode_workers": 8
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 2,
+    "decode_workers": 4
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 4,
+    "decode_workers": 2
+  },
+  {
+    "mode": "disagg",
+    "total_gpus": 16,
+    "tp": null,
+    "prefill_tp": 8,
+    "prefill_workers": 1,
+    "decode_tp": 8,
+    "decode_workers": 1
+  }
+]

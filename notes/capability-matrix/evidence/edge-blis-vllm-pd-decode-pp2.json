@@ -1,0 +1,20 @@
+{
+  "name": "edge-blis-vllm-pd-decode-pp2",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "blis",
+    "backend": "vllm",
+    "model_path": "Qwen/Qwen3-14B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "mode": "disagg",
+    "decode_pp_size": 2,
+    "fabric": "roce-200g"
+  },
+  "status": 502,
+  "body": {
+    "detail": "BLIS exited with status 1: budget for this model and part (non_kv_cache_memory, gpu_worker.py:720-756@v0.33.0), so none is charged and the KV budget is overstated by it\"\ntime=\"2026-12-14T18:32:46Z\" level=warning msg=\"engine assumption: engine_version = 0.31.0: the scenario declares vLLM 0.34.0+0fda86a35419 and its rules pack is that release's, but the engine behaviour this kernel encodes -- backend selection, defaults, refusals -- is v0.31.0's (README, Sources of truth)\"\ntime=\"2026-12-14T18:32:46Z\" level=warning msg=\"engine assumption: compilation_config.cudagraph_mode = PIECEWISE: priced under the kernel's vLLM 0.31.0 policy (inference-sim/inference-sim#2626); vLLM 0.32.0 resolves the mode against the attention backend's cudagraph support and may run a lower mode or refuse this one, which the kernel does not see; the default mode and the capture sizes agree with 0.32.0\"\ntime=\"2026-12-14T18:32:46Z\" level=fatal msg=\"instance instance_1: scenario \\\"configiq-qwen3-14b-2de06ba21398.yaml\\\": engine vllm 0.34.0+0fda86a35419: vllm: nixl: a NIXL decoder (kv_consumer) does not support pipeline_parallel_size 2; vLLM's worker refuses it (vllm/distributed/kv_transfer/kv_connector/v1/nixl/base_worker.py:886-890@4ba787ec)\""
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "backends-blis",
+  "path": "/backends?simulator=blis",
+  "request": null,
+  "status": 200,
+  "body": {
+    "simulator": "blis",
+    "simulator_version": "v0.22.0",
+    "recommend_search": "single",
+    "decision_front": true,
+    "objectives": [
+      "min_gpus",
+      "throughput_demand",
+      "pareto",
+      "concurrency_capacity"
+    ],
+    "backends": [
+      {
+        "id": "sglang",
+        "aisimulate_id": "sglang",
+        "versions": [
+          "1.0.0+c4af57ff93f3"
+        ],
+        "default_version": "1.0.0+c4af57ff93f3",
+        "memory_fraction": null,
+        "memory_fraction_kind": "of_total",
+        "runtime_field": "mem_fraction_static",
+        "systems": {},
+        "system_defaults": {},
+        "disaggregation_requires_fabric": true,
+        "capacity_options": {
+          "disaggregated": false
+        },
+        "version_support": {
+          "1.0.0+c4af57ff93f3": {
+            "disaggregated": true,
+            "max_model_len_auto": false
+          }
+        }
+      },
+      {
+        "id": "vllm",
+        "aisimulate_id": "vllm",
+        "versions": [
+          "0.31.0"
+        ],
+        "default_version": "0.31.0",
+        "memory_fraction": null,
+        "memory_fraction_kind": "of_total",
+        "runtime_field": "gpu_memory_utilization",
+        "systems": {},
+        "system_defaults": {},
+        "disaggregation_requires_fabric": true,
+        "capacity_options": {
+          "disaggregated": false
+        },
+        "version_support": {
+          "0.31.0": {
+            "disaggregated": true,
+            "max_model_len_auto": false
+          }
+        }
+      }
+    ]
+  }
+}

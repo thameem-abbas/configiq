@@ -1,0 +1,18 @@
+{
+  "name": "edge-blis-vllm-tp16",
+  "path": "/predict?include=config,engine,debug",
+  "request": {
+    "simulator": "blis",
+    "backend": "vllm",
+    "model_path": "Qwen/Qwen3-14B",
+    "system": "h100_sxm",
+    "isl": 128,
+    "osl": 8,
+    "batch_size": 1,
+    "tp_size": 16
+  },
+  "status": 422,
+  "body": {
+    "detail": "BLIS scenario generation is currently single-node: 16 GPUs requested, but h100_sxm has 8 GPUs per node"
+  }
+}

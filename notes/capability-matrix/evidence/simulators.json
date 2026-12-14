@@ -1,0 +1,27 @@
+{
+  "name": "simulators",
+  "path": "/simulators",
+  "request": null,
+  "status": 200,
+  "body": {
+    "simulators": [
+      {
+        "id": "aisim",
+        "label": "AISim",
+        "description": "Analytical sizing powered by the AISim SDK; prices the full GPU and model catalogue.",
+        "default": true,
+        "version": "v0.15.0",
+        "revision": "4116ef39"
+      },
+      {
+        "id": "blis",
+        "label": "BLIS",
+        "description": "Discrete-event simulation of a serving cluster, including disaggregated prefill/decode and network fabrics.",
+        "default": false,
+        "version": "v0.22.0",
+        "revision": "3e95d7f80876d332f933ba42283cbcecd4d77fd3"
+      }
+    ],
+    "default_simulator": "aisim"
+  }
+}
