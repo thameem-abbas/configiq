@@ -1,4 +1,4 @@
-"""Check a trusted Playbooks catalog and export offline with the Alpha 5 wheel."""
+"""Check a trusted Playbooks catalog and IHA export without cluster access."""
 
 import json
 import sys
@@ -6,10 +6,52 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from inference_hardware_adapter import load_yaml, match_snapshot
+from inference_hardware_adapter.core import digest
 from inference_hardware_adapter.inventory import InventoryError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "chart" / "files"))
 from recipes import DeploymentError, Recipes, customize, deployment_fields, version_group  # noqa: E402
+
+
+def check_publications(catalog, snapshot, project):
+    inventory = Mock()
+    reader = Recipes(catalog, snapshot, inventory, project)
+    offline = Recipes(catalog, snapshot)
+
+    def publish(**fields):
+        body = {**snapshot, **fields}
+        body.pop("snapshotRevision")
+        inventory.export_capabilities.return_value = {**body, "snapshotRevision": digest(body)}
+
+    publish(classes=[], publicationRevision=digest([]))
+    assert not reader.current().options()["classes"]
+    assert offline.current().options()["classes"]
+    publish()
+    live = reader.current()
+    inventory.export_capabilities.assert_called_with(include_labels=snapshot["labelKeys"])
+    assert live.options()["classes"] == offline.options()["classes"]
+    publish(capturedAt="2026-12-21T01:00:00+00:00")
+    assert reader.current().revision == live.revision
+    group = snapshot["classes"][0]
+    publish(classes=[{**group, "decisionId": digest("reapproved")}])
+    changed = reader.current()
+    assert changed.revision != live.revision
+    data = dict(revision=live.revision, nodeType=group["nodeType"], project=project, model="m", placement="")
+    for path, extra in (("/match", {}), ("/review", {"entryId": "stale"})):
+        try:
+            changed.query(path, {**data, **extra})
+        except InventoryError as exc:
+            assert str(exc) == "snapshot_changed"
+        else:
+            raise AssertionError("Old selection accepted after reapproval")
+    inventory.render.assert_not_called()
+    inventory.export_capabilities.side_effect = InventoryError("forbidden")
+    try:
+        reader.current()
+    except InventoryError as exc:
+        assert str(exc) == "forbidden"
+    else:
+        raise AssertionError("Live failure fell back to bundled approvals")
 
 
 def check(catalog, snapshot, project):
@@ -35,6 +77,7 @@ def check(catalog, snapshot, project):
     offline = Recipes(catalog, snapshot)
     live = Recipes(catalog, snapshot, inventory, project)
     assert expected["classes"], "Export has no approved classes"
+    check_publications(catalog, snapshot, project)
     assert version_group(["model", "recipe", "rhoai", "3.10"], "3.9.1") == "newer"
     assert version_group(["model", "recipe", "rhoai", "3.6"], "3.6.1") == "exact"
     assert version_group(["model", "recipe", "vllm", "3.6"], "3.6.1") is None

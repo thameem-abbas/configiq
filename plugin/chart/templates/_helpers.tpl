@@ -1,3 +1,7 @@
+{{- define "configiq-plugin.hardware" -}}
+{{- printf "%s-hardware" (include "configiq-plugin.fullname" . | trunc 54 | trimSuffix "-") -}}
+{{- end -}}
+
 {{- define "configiq-plugin.recipes" -}}
 {{- printf "%s-recipes" (include "configiq-plugin.fullname" . | trunc 55 | trimSuffix "-") -}}
 {{- end -}}

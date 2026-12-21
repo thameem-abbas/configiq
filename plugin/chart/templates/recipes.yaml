@@ -96,7 +96,7 @@ spec:
               type: RuntimeDefault
           readinessProbe:
             httpGet:
-              path: /options
+              path: /ready
               port: 8081
           resources:
             requests:

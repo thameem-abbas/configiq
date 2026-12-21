@@ -2,14 +2,15 @@
 
 The ConfigIQ plugin is a Module Federation remote named `configiq`. A dashboard
 that composes community remotes mounts it as a page area; each tool is its own
-console entry and route. [Recipes](chart/README.md#recipes) is native to
-the dashboard. Other pages frame the ConfigIQ site at that tool's path.
+console entry and route. [Recipes](chart/README.md#recipes) and optional
+[hardware administration](chart/README.md#hardware-administration) are native
+to the dashboard. Other pages frame the ConfigIQ site at that tool's path.
 When the site says this dashboard may deploy, the page also attaches the
 parent side of the embed channel.
 
 It is a static bundle. It holds no token, mounts no service account and reaches
-no cluster API. The operations it performs run in the dashboard origin through
-the dashboard's own `/api/k8s` proxy, under the signed-in user's credentials.
+no cluster API. Deployments use the dashboard's `/api/k8s` proxy. Hardware
+administration uses a separate TLS proxy under the signed-in user's identity.
 
 ## How it fits
 
@@ -38,6 +39,7 @@ Only framed entries are advertised to the embedded site.
 | --- | --- |
 | Navigation | A **Community plugins → ConfigIQ** section with one entry per tool |
 | Recipes | Browse Playbooks by model and approved hardware; inspect evidence, customize sizing or review a deployment |
+| Hardware profiles | Cluster administrators open **Manage hardware profiles** from Overview or Settings to inspect GPU classes and review IHA bindings |
 | Frames | Sizing and other site tools frame their own path, with no second header or menu |
 | Links | A cross-tool link moves the console; a documentation subpage stays in the frame |
 | Chrome | The site hides its own masthead and sidebar before the first paint, and restores them if the console offers no entries |
@@ -55,7 +57,7 @@ The full map — site, plugin, charts, protocol and troubleshooting — is
 | `extensions.ts` | Registers the app area, the nested `Community plugins → ConfigIQ` section, one entry per tool and its route |
 | `ConfigIQPage.tsx` | Frames the site at the mounted entry's path and mounts the adapter |
 | `RecipesPage.tsx`, `RecipeCard.tsx` | Native `/configiq/recipes` route, selection, evidence, differences and YAML confirmation |
-| `src/recipes.ts`, `chart/files/recipes.py` | Dashboard service proxy and read-only Alpha 5 projection. Browser input selects a trusted recipe; it cannot supply an artifact or a binding. |
+| `src/recipes.ts`, `chart/files/recipes.py` | Dashboard service proxy and read-only IHA projection. Live mode reads current approvals; offline mode uses the mounted export. Browser input cannot supply an artifact or a binding. |
 | `src/site-url.ts` | Reads the framed site from `site.json` beside the bundle and validates it |
 | `src/adapter.ts` | Parent side of the channel: probe, pin, capability reply, operation dispatch, navigation |
 | `src/operations.ts` | `/api/k8s` calls: discovery, projects, access reviews, review dry run, create, status |

@@ -3,6 +3,7 @@ import { attachConfigiqAdapter } from './src/adapter';
 import { createDeploymentOperations } from './src/operations';
 import { bundlePublicPath, resolveSiteUrl } from './src/site-url';
 import { sizingSearch } from './src/sizing-intent';
+import { canManageHardware } from './src/hardware';
 import {
   HOME, FRAME_ENTRIES, consolePath, isCurrentEntry, sitePath, toolFor, type ConfigiqTool,
 } from './src/tools';
@@ -42,6 +43,7 @@ export default function ConfigIQPage() {
   const frame = useRef<HTMLIFrameElement>(null);
   const [tool, setTool] = useState<ConfigiqTool>(mountedTool);
   const [site, setSite] = useState<FramedSite>({ state: 'loading' });
+  const [admin, setAdmin] = useState(false);
 
   // The console keys each route element by its own entry, so mounting already
   // reads the right tool. The listener keeps the frame honest for anything that
@@ -54,7 +56,13 @@ export default function ConfigIQPage() {
 
   useEffect(() => {
     let live = true;
-    resolveSiteUrl(bundlePublicPath()).then(
+    const publicPath = bundlePublicPath();
+    const siteRequest = tool.path === HOME.path || tool.path === '/settings'
+      ? resolveSiteUrl(publicPath, fetch, () => {
+        void canManageHardware().then(allowed => { if (live) setAdmin(allowed); });
+      })
+      : resolveSiteUrl(publicPath);
+    siteRequest.then(
       url => { if (live) setSite({ state: 'ready', url }); },
       (error: unknown) => {
         if (!live) return;
@@ -65,7 +73,7 @@ export default function ConfigIQPage() {
       },
     );
     return () => { live = false; };
-  }, []);
+  }, [tool.path]);
 
   const siteUrl = site.state === 'ready' ? site.url : null;
 
@@ -127,6 +135,11 @@ export default function ConfigIQPage() {
             <span className="pf-v6-c-card__title-text">Recipes</span>
           </span>
           <span className="pf-v6-c-card__body">Browse deployment recipes for your cluster.</span>
+        </a>
+      )}
+      {admin && (tool.path === HOME.path || tool.path === '/settings') && (
+        <a href={consolePath('/hardware-profiles')} style={{ margin: '16px 24px 0' }}>
+          Manage hardware profiles
         </a>
       )}
       {tool.path === '/settings' && (
