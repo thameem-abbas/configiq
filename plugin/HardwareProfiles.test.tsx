@@ -55,7 +55,7 @@ it('requires DRA confirmation, posts only reviewed pins and locks a stale review
   await act(async () => host.querySelector<HTMLInputElement>('#migration')!.click());
   expect(button('Approve').disabled).toBe(false);
   await act(async () => button('Approve').click());
-  expect(fetcher.mock.calls[1][0]).toBe('/configiq-hardware-api/apply');
+  expect(fetcher.mock.calls[1][0]).toBe('/community-plugins/configiq/hardware/apply');
   expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ version: '12', revision: 'pin', confirmDra: true });
   expect(host.textContent).toContain('revision_changed');
   expect(button('Approve').disabled).toBe(true);
@@ -70,7 +70,7 @@ it('does not publish a draft removal, including when it would empty the catalog'
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(host.textContent).not.toContain('Approve and publish');
   await act(async () => button('Save draft').click());
-  expect(fetcher.mock.calls[1][0]).toBe('/configiq-hardware-api/stage');
+  expect(fetcher.mock.calls[1][0]).toBe('/community-plugins/configiq/hardware/stage');
   expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ version: '12', bindings: [] });
   expect(host.textContent).toContain('withdraw this profile');
 });

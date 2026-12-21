@@ -10,7 +10,7 @@
           "port" (int .Values.service.port))) }}
 {{- if .Values.hardwareAdmin.enabled }}
 {{- $_ := set $entry "proxyService" (list (dict
-      "path" "/configiq-hardware-api"
+      "pathSuffix" "hardware"
       "pathRewrite" "/configiq-hardware-api"
       "authorize" true "tls" true
       "service" (dict "namespace" .Release.Namespace "name" (include "configiq-plugin.hardware" .) "port" 8443))) }}

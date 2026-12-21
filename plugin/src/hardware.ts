@@ -45,7 +45,7 @@ export type Change = z.infer<typeof change>;
 export type Review = z.infer<typeof review>;
 
 async function request(action: string, body: unknown = {}): Promise<unknown> {
-  const response = await fetch(`/configiq-hardware-api/${action}`, {
+  const response = await fetch(`/community-plugins/configiq/hardware/${action}`, {
     method: 'POST', credentials: 'same-origin', redirect: 'error', cache: 'no-store',
     headers: { 'Content-Type': 'application/json', 'X-ConfigIQ': 'hardware' },
     body: JSON.stringify(body), signal: AbortSignal.timeout(90000),

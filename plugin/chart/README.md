@@ -42,7 +42,7 @@ required by your installation.
 
 ```yaml
 proxyService:
-  - path: /configiq-hardware-api
+  - pathSuffix: hardware
     pathRewrite: /configiq-hardware-api
     authorize: true
     tls: true
@@ -52,6 +52,8 @@ proxyService:
       port: 8443
 ```
 
+The operator expands `pathSuffix` to `/community-plugins/configiq/hardware`
+and rewrites requests to the internal `/configiq-hardware-api` prefix.
 Only this proxy forwards the caller's bearer token. The separate API has
 no mounted service account token. It checks a cluster-wide wildcard
 SelfSubjectAccessReview on every operation, including direct page access,
