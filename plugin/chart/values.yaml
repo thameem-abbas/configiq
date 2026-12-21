@@ -14,6 +14,12 @@
 # one the frame sends.
 siteUrl: ""
 
+# OpenShift only. The dashboard forwards the signed-in caller over service TLS.
+hardwareAdmin:
+  enabled: false
+  inventoryNamespace: ""
+  image: ghcr.io/openshift-psap/inference-hardware-adapter@sha256:adf456801967b0a7678ad3ceb34fde9081ee597117b2708bbcf3620081d7856c
+
 # Optional separate, read-only Python service, using the Alpha 5 adapter image.
 recipes:
   enabled: false

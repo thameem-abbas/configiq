@@ -8,6 +8,13 @@
           "name" (include "configiq-plugin.fullname" .)
           "namespace" .Release.Namespace
           "port" (int .Values.service.port))) }}
+{{- if .Values.hardwareAdmin.enabled }}
+{{- $_ := set $entry "proxyService" (list (dict
+      "path" "/configiq-hardware-api"
+      "pathRewrite" "/configiq-hardware-api"
+      "authorize" true "tls" true
+      "service" (dict "namespace" .Release.Namespace "name" (include "configiq-plugin.hardware" .) "port" 8443))) }}
+{{- end }}
 {{- /*
   Merge, never replace: the ConfigMap is the Dashboard's single community
   plugin source, so other plugins' keys must survive this release. `lookup`

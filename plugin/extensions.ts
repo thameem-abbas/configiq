@@ -48,6 +48,12 @@ const extensions = [
       } },
     ];
   }),
+  // Accessible from Overview and Settings after the caller's access check.
+  // Never advertise an administrative tool to an embedded site.
+  { type: 'app.route', properties: {
+    path: consolePath('/hardware-profiles'),
+    component: () => import(/* webpackChunkName: "hardware" */ './HardwareProfiles'),
+  } },
 ];
 
 export default extensions;

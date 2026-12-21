@@ -14,6 +14,71 @@ install names its site with `siteUrl` instead of choosing an image. The file is
 served uncached: a console that is already open must not stay pinned to a site
 the install has moved off.
 
+## Hardware administration
+
+To manage Inference Hardware Adapter (IHA) bindings, install IHA's three
+inventory documents first. Use the selective approval version (commit
+`27e08e1` or compatible) for **all** inventory readers and writers. The
+chart pins that image for administration. Override the Recipes image as
+well if using live review. For example:
+
+```yaml
+hardwareAdmin:
+  enabled: true
+  inventoryNamespace: inference-hardware
+recipes:
+  image: ghcr.io/openshift-psap/inference-hardware-adapter@sha256:adf456801967b0a7678ad3ceb34fde9081ee597117b2708bbcf3620081d7856c
+```
+
+The default is off. Enable only in a trusted namespace where administrators
+control the workload, its code ConfigMap and the dashboard registration.
+The OpenShift service CA must issue the serving certificate, and the
+dashboard must trust it and support an authorized `proxyService`. Allow
+dashboard traffic to TCP 8443 and API server access from the admin pod.
+No public Route is needed. For externally managed registration, merge the
+following **sibling of `backend`** into the plugin entry, substituting the
+rendered Service name and namespace. Reload dashboard registration as
+required by your installation.
+
+```yaml
+proxyService:
+  - path: /configiq-hardware-api
+    pathRewrite: /configiq-hardware-api
+    authorize: true
+    tls: true
+    service:
+      name: configiq-plugin-hardware
+      namespace: configiq
+      port: 8443
+```
+
+Only this proxy forwards the caller's bearer token. The separate API has
+no mounted service account token. It checks a cluster-wide wildcard
+SelfSubjectAccessReview on every operation, including direct page access,
+and uses the caller for IHA reads and writes. Direct and group-based
+cluster-admin grants work without a username list. The request's temporary
+kubeconfig lives in a private directory on a memory volume. The framed
+site, static bundle and Recipes reader do not receive this credential.
+
+1. Open **ConfigIQ → Overview** or **Settings → Manage hardware profiles**.
+   Inspect the selector, topology, provider issues and common offers. These
+   profiles are IHA bindings, not RHOAI `HardwareProfile` resources.
+2. Create or edit a binding, confirm its form factor and update the local
+   draft. To retain a separate GPU approval, publish GPU-only first.
+3. **Save draft and review** rewrites the complete `iha-staged` bindings
+   document as YAML, including removing comments. Review all additions,
+   changes and removals. A changed document version requires a reload.
+4. **Approve and publish all changes** revalidates the exact IHA review.
+   Shared RoCE needs the project, resource, fabric and participating NADs.
+   Switching to or from lab-only composite DRA needs explicit confirmation.
+   Publishing does not install drivers, change workloads or refresh static
+   Recipes inputs. Export a fresh capability snapshot after publication.
+
+If a write fails or times out, reload before retrying. Repair malformed
+existing staging YAML with the IHA CLI or ConfigMap editor. Run
+`python -B plugin/scripts/check-hardware.py` with the pinned IHA package
+to check the admin boundary locally.
+
 ## What it installs
 
 ```mermaid

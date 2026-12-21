@@ -19,6 +19,7 @@ export const SITE_CONFIG_FILE = 'site.json';
 
 interface SiteConfig {
   url?: unknown;
+  hardwareAdmin?: unknown;
 }
 
 /** The path this bundle was loaded from, as webpack recorded it. */
@@ -63,6 +64,7 @@ export function siteConfigUrl(publicPath: string): string {
 export async function resolveSiteUrl(
   publicPath: string,
   fetchImpl: typeof fetch = fetch,
+  onHardwareAdmin?: () => void,
 ): Promise<string> {
   const url = siteConfigUrl(publicPath);
   const response = await fetchImpl(url, {
@@ -73,6 +75,7 @@ export async function resolveSiteUrl(
     throw new Error(`The site configuration at ${url} returned ${response.status}.`);
   }
   const body = (await response.json()) as SiteConfig;
+  if (body.hardwareAdmin === true) onHardwareAdmin?.();
   const site = validSiteUrl(body.url);
   if (!site) {
     throw new Error(

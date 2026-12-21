@@ -68,7 +68,11 @@ describe('console navigation', () => {
   });
 
   it('routes every entry at the same path its link opens', () => {
-    expect(routes().map(route => route.path)).toEqual(TOOLS.map(tool => consolePath(tool.path)));
+    expect(routes().map(route => route.path)).toEqual([
+      ...TOOLS.map(tool => consolePath(tool.path)), '/configiq/hardware-profiles',
+    ]);
+    expect(FRAME_ENTRIES).not.toContain('/hardware-profiles');
+    expect(hrefs().map(href => href.href)).not.toContain('/configiq/hardware-profiles');
     for (const route of routes()) expect(typeof route.component).toBe('function');
     // One route per path: two entries pointing at one page would fight over the
     // console's highlight.

@@ -2,14 +2,15 @@
 
 The ConfigIQ plugin is a Module Federation remote named `configiq`. A dashboard
 that composes community remotes mounts it as a page area; each tool is its own
-console entry and route. [Recipes](chart/README.md#recipes) is native to
-the dashboard. Other pages frame the ConfigIQ site at that tool's path.
+console entry and route. [Recipes](chart/README.md#recipes) and optional
+[hardware administration](chart/README.md#hardware-administration) are native
+to the dashboard. Other pages frame the ConfigIQ site at that tool's path.
 When the site says this dashboard may deploy, the page also attaches the
 parent side of the embed channel.
 
 It is a static bundle. It holds no token, mounts no service account and reaches
-no cluster API. The operations it performs run in the dashboard origin through
-the dashboard's own `/api/k8s` proxy, under the signed-in user's credentials.
+no cluster API. Deployments use the dashboard's `/api/k8s` proxy. Hardware
+administration uses a separate TLS proxy under the signed-in user's identity.
 
 ## How it fits
 
@@ -38,6 +39,7 @@ Only framed entries are advertised to the embedded site.
 | --- | --- |
 | Navigation | A **Community plugins → ConfigIQ** section with one entry per tool |
 | Recipes | Browse Playbooks by model and approved hardware; inspect evidence, customize sizing or review a deployment |
+| Hardware profiles | Cluster administrators open **Manage hardware profiles** from Overview or Settings to inspect GPU classes and review IHA bindings |
 | Frames | Sizing and other site tools frame their own path, with no second header or menu |
 | Links | A cross-tool link moves the console; a documentation subpage stays in the frame |
 | Chrome | The site hides its own masthead and sidebar before the first paint, and restores them if the console offers no entries |

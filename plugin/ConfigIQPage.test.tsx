@@ -5,6 +5,8 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ resolveSiteUrl: vi.fn() }));
+const access = vi.hoisted(() => vi.fn());
+vi.mock('./src/hardware', () => ({ canManageHardware: access }));
 
 vi.mock('./src/site-url', () => ({
   bundlePublicPath: () => 'https://dashboard.example/_mf/configiq/',
@@ -32,6 +34,7 @@ describe('ConfigIQPage', () => {
   };
 
   beforeEach(() => {
+    access.mockReset();
     mocks.resolveSiteUrl.mockReset();
     mocks.resolveSiteUrl.mockResolvedValue('https://configiq.example');
     // Kept detached: happy-dom only tries to load a frame that joins a document,
@@ -76,6 +79,18 @@ describe('ConfigIQPage', () => {
     expect(first?.getAttribute('href')).toBe('/configiq/recipes');
     expect(first?.textContent).toContain('Recipes');
     expect(frame?.getAttribute('src')).toBe('https://configiq.example/');
+    expect(access).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('gates hardware administration on effective access (%s)', async allowed => {
+    window.history.replaceState({}, '', '/configiq');
+    mocks.resolveSiteUrl.mockImplementation(async (_path, _fetch, enabled) => {
+      enabled();
+      return 'https://configiq.example';
+    });
+    access.mockResolvedValue(allowed);
+    await render();
+    expect(!!host.querySelector('a[href="/configiq/hardware-profiles"]')).toBe(allowed);
   });
 
   it('frames the resolved site at the mounted tool path', async () => {
