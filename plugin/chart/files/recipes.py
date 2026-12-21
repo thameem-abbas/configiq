@@ -1,4 +1,4 @@
-"""Read-only ConfigIQ projection over the Alpha 5 adapter. Never creates resources."""
+"""Read-only ConfigIQ projection over IHA. Never creates resources."""
 
 import gzip
 import json
@@ -157,7 +157,19 @@ class Recipes:
         }
         # Validate both inputs before serving; never trust a browser-supplied catalog.
         report = match_snapshot(catalog, snapshot)
-        self.revision = digest([report["catalogDigest"], report["snapshotRevision"], project, self.projects])
+        # IHA validates the full snapshot above. Live captures get a new time
+        # and checksum on every read, even when all decision inputs are identical.
+        pin = report["snapshotRevision"]
+        if inventory is not None:
+            pin = digest({k: v for k, v in snapshot.items() if k not in ("capturedAt", "snapshotRevision")})
+        self.revision = digest([report["catalogDigest"], pin, project, self.projects])
+
+    def current(self):
+        """Keep each request on one immutable view, including during concurrent publishes."""
+        if self.inventory is None:
+            return self
+        snapshot = self.inventory.export_capabilities(include_labels=self.snapshot["labelKeys"])
+        return Recipes(self.catalog, snapshot, self.inventory, self.project, self.projects)
 
     def cards(self, entries_by_id):
         for model in self.catalog.get("models") or []:
@@ -364,8 +376,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path, versions = self.route()
+        if path == "/ready":
+            return self.reply(200, {})
         if path == "/options":
-            return self.reply(200, self.server.recipes.options(versions))
+            try:
+                result = self.server.recipes.current().options(versions)
+            except (InventoryError, ValueError, KeyError, TypeError):
+                return self.reply(503, {"message": "Cannot read approved hardware. Reload Recipes to retry."})
+            return self.reply(200, result)
         return self.reply(404, {})
 
     def do_POST(self):
@@ -376,10 +394,13 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 32768 or self.headers.get_content_type() != "application/json":
                 return self.reply(400, {})
-            result = self.server.recipes.query(path, json.loads(self.rfile.read(length)), versions)
+            data = json.loads(self.rfile.read(length))
+            result = self.server.recipes.current().query(path, data, versions)
         except DeploymentError as exc:
             return self.reply(422, {"message": str(exc)})
-        except InventoryError:
+        except InventoryError as exc:
+            if str(exc) == "snapshot_changed":
+                return self.reply(409, {"message": "Hardware or recipe data changed. Reload Recipes and select again."})
             return self.reply(409, {"message": "Live review unavailable or evidence changed. Reload and review again."})
         except (ValueError, KeyError, TypeError, RecursionError):
             return self.reply(422, {"message": "Check the project, recipe selection and placement YAML."})

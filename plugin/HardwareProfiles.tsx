@@ -6,6 +6,7 @@ import {
 import {
   approve, loadReview, stageBindings, type Binding, type Candidate, type Change, type Review,
 } from './src/hardware';
+import { consolePath } from './src/tools';
 
 const grid = { display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' };
 const yaml = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14 } as const;
@@ -174,7 +175,8 @@ export default function HardwareProfiles() {
       <Title headingLevel="h1">Hardware profiles</Title>
       <p>Review discovered hardware and approve IHA bindings for this cluster. Discovery alone grants no access.</p>
       {published && <Alert isInline variant="success" title={`Published ${published.length} profiles`}>
-        Refresh exported snapshots separately for offline consumers and Recipes.
+        <a href={consolePath('/recipes')}>Open Recipes</a> to see current approvals in live mode.
+        Offline consumers need a fresh export.
       </Alert>}
       {error && <Alert isInline variant="danger" title={error}>Reload the current draft before approving.</Alert>}
       <div><Button variant="secondary" isDisabled={busy} onClick={() => run(loadReview)}>

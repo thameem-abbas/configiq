@@ -19,8 +19,8 @@ the install has moved off.
 To manage Inference Hardware Adapter (IHA) bindings, install IHA's three
 inventory documents first. Use the selective approval version (commit
 `27e08e1` or compatible) for **all** inventory readers and writers. The
-chart pins that image for administration. Override the Recipes image as
-well if using live review. For example:
+chart pins that image for both administration and Recipes. If upgrading a
+release that supplied a Recipes image override, update it as well. For example:
 
 ```yaml
 hardwareAdmin:
@@ -73,8 +73,9 @@ site, static bundle and Recipes reader do not receive this credential.
 4. **Approve and publish all changes** revalidates the exact IHA review.
    Shared RoCE needs the project, resource, fabric and participating NADs.
    Switching to or from lab-only composite DRA needs explicit confirmation.
-   Publishing does not install drivers, change workloads or refresh static
-   Recipes inputs. Export a fresh capability snapshot after publication.
+   Open Recipes to see the updated hardware in live mode. Offline consumers
+   still need a fresh capability export. Publishing does not install drivers
+   or change workloads.
 
 If a write fails or times out, reload before retrying. Repair malformed
 existing staging YAML with the IHA CLI or ConfigMap editor. Run
@@ -337,7 +338,7 @@ mounted from a required `siteUrl` rather than a default.
 
 The dashboard route `/configiq/recipes` uses a separate optional service.
 Use a plugin image built from this checkout. The service uses the pinned
-[Alpha 5 adapter](https://github.com/openshift-psap/inference-hardware-adapter/releases/tag/v0.1.0-alpha.5).
+[selective approval adapter](https://github.com/openshift-psap/inference-hardware-adapter/tree/27e08e1).
 Supply a trusted Playbooks site catalog and the corresponding
 [capability export](https://github.com/openshift-psap/inference-hardware-adapter/blob/v0.1.0-alpha.5/docs/shared-inventory.md#export-capabilities-for-offline-matching).
 Do not package raw hardware inventory in the plugin.
@@ -348,7 +349,7 @@ oc -n "$NS" create configmap recipes-inputs-v1 \
   --from-file=capabilities.yaml --from-file=catalog.json.gz
 ```
 
-From the repository root, check the projection with the Alpha 5 wheel
+From the repository root, check the projection with the pinned IHA revision
 installed: `python plugin/scripts/check-recipes.py "$PLAYBOOKS/.build/site/catalog.json" capabilities.yaml "$PROJECT"`.
 This checks every class and entry, simulating a stale live mapping without
 contacting the cluster.
@@ -362,8 +363,8 @@ recipes:
 ```
 
 The operator owns this ConfigMap (1 MiB limit). Use a new name and upgrade
-the chart to load new inputs. Matching reads neither Kubernetes nor the
-sizing service. The gallery and results include only RHOAI targets, matching
+the chart to load new inputs. Offline matching reads neither Kubernetes nor
+the sizing service. The gallery and results include only RHOAI targets, matching
 the snapshot's major and minor version by default. Standalone vLLM and
 LeaderWorkerSet recipes are excluded. A missing version yields no matches.
 
@@ -414,8 +415,16 @@ display name and description. Users supply the model and ensure the target
 namespace can access it. A URI change should point to the same checkpoint.
 Editing after review discards that review and requires another dry run.
 
-The service exposes `GET /options`, `POST /match` and `POST /review`.
-Only review calls the live inventory. It checks the selected entry, project,
+With live review configured, `GET /options`, `POST /match` and `POST /review`
+each read the current published capabilities through the read-only reviewer.
+The mounted export supplies the placement label keys, not the active approvals.
+Opening Recipes after publication needs no restart or export. Changes to
+approvals or placement invalidate old selections; reload Recipes to start over.
+Capture time alone does not invalidate a selection. A failed live lookup never
+falls back to mounted approvals. `GET /ready` checks process readiness without
+querying the cluster.
+
+Only review renders a deployment. It checks the selected entry, project,
 binding and placement pins. The signed-in user needs create access to
 `llminferenceservices.serving.kserve.io` for strict dry run and submission.
 The dashboard displays the changes and reviewed YAML, then revalidates

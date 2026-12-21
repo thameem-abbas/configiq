@@ -57,7 +57,7 @@ The full map — site, plugin, charts, protocol and troubleshooting — is
 | `extensions.ts` | Registers the app area, the nested `Community plugins → ConfigIQ` section, one entry per tool and its route |
 | `ConfigIQPage.tsx` | Frames the site at the mounted entry's path and mounts the adapter |
 | `RecipesPage.tsx`, `RecipeCard.tsx` | Native `/configiq/recipes` route, selection, evidence, differences and YAML confirmation |
-| `src/recipes.ts`, `chart/files/recipes.py` | Dashboard service proxy and read-only Alpha 5 projection. Browser input selects a trusted recipe; it cannot supply an artifact or a binding. |
+| `src/recipes.ts`, `chart/files/recipes.py` | Dashboard service proxy and read-only IHA projection. Live mode reads current approvals; offline mode uses the mounted export. Browser input cannot supply an artifact or a binding. |
 | `src/site-url.ts` | Reads the framed site from `site.json` beside the bundle and validates it |
 | `src/adapter.ts` | Parent side of the channel: probe, pin, capability reply, operation dispatch, navigation |
 | `src/operations.ts` | `/api/k8s` calls: discovery, projects, access reviews, review dry run, create, status |

@@ -167,7 +167,9 @@ function Browser({ client }: { client: RecipeClient }) {
             </details>
           </div>
           {!options.liveReview && <Alert isInline variant="info" title="Offline matching only. Live deployment review is not configured." />}
-          {!options.classes.length && <Alert isInline variant="warning" title="No approved hardware classes in this snapshot." />}
+          {!options.classes.length && <Alert isInline variant="warning" title={options.liveReview
+            ? 'No approved hardware profiles are currently available. Ask a cluster administrator to review hardware profiles.'
+            : 'No approved hardware classes in this snapshot.'} />}
         </Form>
       </CardBody></Card>
       {busy && <div role="status"><Spinner size="md" aria-label={busy} /> {busy}…</div>}
